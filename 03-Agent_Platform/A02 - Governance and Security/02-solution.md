@@ -237,7 +237,7 @@ Pick one number and walk it back:
 |------|----------|------|
 | Answer | "$5,421,776.02 across 241,908 trips" | Agent |
 | Who asked | `caller`, `fabric_principal` | Audit log (A02) |
-| What ran | Generated SQL | Data agent SQL pane (F01) |
+| What ran | Generated SQL | Data agent SQL pane (F02) |
 | Which rows | RLS predicate on `pickup_borough` | Security policy (A02) |
 | The model | `fact_trip` + dimensions | Gold (D04) |
 | What was excluded | 271,959 rows, 9 counted rules | Silver (D03) |

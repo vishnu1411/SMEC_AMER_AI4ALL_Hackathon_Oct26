@@ -30,7 +30,7 @@ Azure Open Datasets          MICROSOFT FABRIC                         MICROSOFT 
                         │     fact_trip + 4 dimensions     │               │ streamable
                         │            │                     │               │ HTTP
                         │            ▼                     │               │
-                        │  🤖 Fabric Data Agent  (F01) ────┼───────────────┘
+                        │  🤖 Fabric Data Agent  (F02) ────┼───────────────┘
                         │     published as MCP server      │
                         │     🔐 RLS/OLS enforced HERE(A02)│
                         └──────────────────────────────────┘
@@ -58,7 +58,7 @@ boundary.**
 
 ### 2. The tool description is the routing decision
 
-The Fabric data agent's **description** (written in F01, at publish time) becomes the
+The Fabric data agent's **description** (written in F02, at publish time) becomes the
 **MCP tool description** that Foundry's model reads to decide whether to call it.
 
 Most "my agent ignores my data" complaints are description bugs, not model failures.
@@ -82,8 +82,8 @@ where you can accidentally ship a shared-identity agent that silently voids RLS.
 | Lineage (`_source`, `_source_slice`) | Bronze | D02 |
 | Counted quality rules | Silver | D03 |
 | Deterministic dedupe | Silver | D03 |
-| Least privilege (Gold only) | Gold | D04 / F01 |
-| Refusal behaviour | Data agent instructions | F01 |
+| Least privilege (Gold only) | Gold | D04 / F02 |
+| Refusal behaviour | Data agent instructions | F02 |
 | Identity selection (user vs SPN) | Token acquisition | A01 |
 | Human approval gate (`require_approval`) | MCP tool | A01 |
 | Prompt injection screening | Input | A01 |

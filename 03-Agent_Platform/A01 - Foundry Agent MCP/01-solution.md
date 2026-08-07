@@ -68,7 +68,7 @@ python scripts/probe_fabric.py
     description : Answers questions about New York City yellow taxi trips in June 2018...
 ```
 
-**Check that description.** It's your F01 text, and it's what Foundry's model uses to route. If it's thin, the probe warns you — go back to F01 and republish.
+**Check that description.** It's your F02 text, and it's what Foundry's model uses to route. If it's thin, the probe warns you — go back to F02 and republish.
 
 ### Step 3: Ask a real question
 
@@ -192,7 +192,7 @@ Choose **MCP server**, then supply:
 | Field | Value |
 |-------|-------|
 | **Server label** | `fabric_data_agent` |
-| **Server URL** | your MCP URL from F01 |
+| **Server URL** | your MCP URL from F02 |
 | **Approval** | `never` (read-only tool; see the note below) |
 | **Header** | `Authorization: Bearer <fabric-token>` |
 
@@ -318,13 +318,13 @@ Telling it the boundary is **intentional** turns a refusal from a failure into c
 
 ## 6\. Test in the Playground
 
-Ask the F01 questions again:
+Ask the F02 questions again:
 
 - "Which borough makes the most money?"
 - "Do card payers tip more than cash?"
 - "How many drivers do we employ?" → must still refuse
 
-**Compare against F01.** Same numbers? Good — the wiring preserved meaning. Different? Something in the chain is altering the answer, and you want to know what before A02.
+**Compare against F02.** Same numbers? Good — the wiring preserved meaning. Different? Something in the chain is altering the answer, and you want to know what before A02.
 
 ---
 
@@ -336,7 +336,7 @@ Ask the F01 questions again:
 | Connectivity | `probe_fabric.py` | 1 tool, good description |
 | Query | `probe_fabric.py -q "..."` | Real grounded number |
 | Foundry config | `setup_foundry_agent.py --print` | Valid JSON |
-| End to end | Playground | Same answers as F01 |
+| End to end | Playground | Same answers as F02 |
 | Audit | `cat audit/audit.jsonl` | One record per query |
 
 ---
@@ -373,7 +373,7 @@ MCP SDK 2.x. Our shim handles it. If you copied the Learn sample verbatim, that'
 By design it uses `AzureCliCredential` and fails fast. Run `az login`. Set `ALLOW_INTERACTIVE_LOGIN=1` only if you genuinely want the prompt.
 
 **❌ The agent never calls the tool**
-The F01 **description**. Fix it there and republish — not in the Foundry prompt.
+The F02 **description**. Fix it there and republish — not in the Foundry prompt.
 
 **❌ Playground auth error after a while**
 Token expired (~1 hour). Mint a fresh one.

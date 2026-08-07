@@ -1,4 +1,4 @@
-# 🏆 F01 - Fabric Data Agent: Solution Walkthrough
+# 🏆 F02 - Fabric Data Agent: Solution Walkthrough
 
 ## 📖 Objective
 

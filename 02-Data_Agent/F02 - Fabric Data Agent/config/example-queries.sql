@@ -1,5 +1,5 @@
 -- =============================================================================
--- F01 · Example queries for the Fabric data agent (few-shot learning)
+-- F02 · Example queries for the Fabric data agent (few-shot learning)
 -- =============================================================================
 -- Paste each of these into the data agent's "Example queries" pane, against the
 -- lh_gold data source.

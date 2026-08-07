@@ -1,23 +1,18 @@
-# 🏆 F01 - Fabric Data Agent Challenge: Natural Language Over Governed Data
+# 🏆 F02 - Fabric Data Agent Challenge: Natural Language Over Governed Data
 
-> ## ⚡ Haven't done Track 1?
+> ## 📋 Before you start
 >
-> You don't have to. **[Express Setup](../../Express-Setup/README.md)** builds the same
-> Gold layer with one notebook in ~5–10 minutes:
+> You need a Gold star schema in a lakehouse called `lh_gold`.
 >
-> 1. Create a workspace on paid F2+ capacity, and **one** lakehouse named `lh_gold`
-> 2. Run [`Express-Setup/notebooks/00_express_gold.py`](../../Express-Setup/notebooks/00_express_gold.py)
-> 3. Come back here
+> - ✅ **Completed D01–D04?** You're ready. Continue below.
+> - ⚠️ **Skipped Track 1?** Do **[F01 — Express Setup](../F01%20-%20Express%20Setup/01-challenge.md)**
+>   first. One notebook, ~15 minutes, same Gold layer.
 >
-> It produces the **identical schema** — same tables, same column names — so everything
-> below works unchanged. One adjustment: it loads 7 days rather than the full month, and
-> prints the real date range at the end. Use *that* range in your instructions instead of
-> "June 2018".
+> Both paths produce the **identical schema**, so everything below works either way.
 >
-> 💡 If you're skipping Track 1, spend ten minutes on
-> [D04's challenge](../../01-Data_Platform/D04%20-%20Gold%20Star%20Schema/04-challenge.md)
-> first. It explains why the schema looks the way it does, and that's the single biggest
-> factor in whether your agent writes correct SQL.
+> ⚠️ **If you came via F01**, it loads a 7-day slice rather than the full month. Use
+> *your* actual date range in the instructions below instead of the "June 2018" default,
+> or the agent will confidently claim a period it doesn't have.
 
 ## 📖 Challenge Overview
 
@@ -46,7 +41,7 @@ The counter-intuitive part: **almost none of the quality comes from the AI.** It
 ### Completed Challenges
 
 - ✅ **D04** — `fact_trip` and four dimensions populated in `lh_gold`
-- ⚡ **or** [Express Setup](../../Express-Setup/README.md) — same Gold layer, one notebook, ~5–10 min
+- ⚡ **or** [Express Setup](../F01%20-%20Express%20Setup/01-challenge.md) — same Gold layer, one notebook, ~5–10 min
 
 ### Azure Requirements
 

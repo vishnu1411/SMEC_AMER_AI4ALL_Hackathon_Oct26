@@ -61,7 +61,7 @@ By the end you'll be able to trace a single number from the blob it came from, t
 | **11:15 AM - 12:15 PM** | **D03 Challenge** | Silver Transformation | 1 · Data Platform |
 | **12:15 PM - 1:00 PM** | Lunch Break | — | Recharge |
 | **1:00 PM - 2:00 PM** | **D04 Challenge** | Gold Star Schema | 1 · Data Platform |
-| **2:00 PM - 3:00 PM** | **F01 Challenge** | Fabric Data Agent | **2 · Data Agent** |
+| **2:00 PM - 3:00 PM** | **F02 Challenge** | Fabric Data Agent | **2 · Data Agent** |
 | **3:00 PM - 3:15 PM** | Break | — | ☕ |
 | **3:15 PM - 4:00 PM** | **A01 Challenge** | Foundry Agent via MCP | 3 · Agent Platform |
 | **4:00 PM - 4:45 PM** | **A02 Challenge** | Governance & Security | 3 · Agent Platform |
@@ -73,7 +73,7 @@ By the end you'll be able to trace a single number from the blob it came from, t
 | Track | Challenges | Time | Produces |
 |-------|-----------|------|----------|
 | **1 · Data Platform** | D01–D04 | 3.5h | A governed dimensional model in `lh_gold` |
-| **2 · Data Agent** | F01 | 1h | A **published MCP endpoint** + a capability description |
+| **2 · Data Agent** | F02 | 1h | A **published MCP endpoint** + a capability description |
 | **3 · Agent Platform** | A01–A02 | 1.5h | A Foundry agent, secured and audited |
 
 > 💡 Track 2 is one challenge, and that's deliberate. It's the *interface* between the
@@ -118,9 +118,14 @@ SMEC_AMER_AI4ALL_Hackathon_Oct26/
 ├── 02-Data_Agent/
 │   ├── README.md                               # Why this is its own track
 │   │
-│   └── F01 - Fabric Data Agent/                # 🤖 NL-to-SQL over Gold
-│       ├── 01-challenge.md
-│       ├── 01-solution.md
+│   ├── F01 - Express Setup/                    # ⚡ Only if you skipped D01-D04
+│   │   ├── 01-challenge.md
+│   │   ├── 01-solution.md
+│   │   └── notebooks/00_express_gold.py        # Bronze->Silver->Gold in one run
+│   │
+│   └── F02 - Fabric Data Agent/                # 🤖 NL-to-SQL over Gold
+│       ├── 02-challenge.md
+│       ├── 02-solution.md
 │       └── config/                             # Instructions & example queries
 │
 ├── 🗓️ TRACK 3: AGENT PLATFORM (Microsoft Foundry)
@@ -149,10 +154,6 @@ SMEC_AMER_AI4ALL_Hackathon_Oct26/
 └── Data/                                       # 📊 Reference data & lookups
     └── README.md
 ```
-
-> ⚡ Plus **`Express-Setup/`** — a single notebook that builds the Track 1 output in
-> ~5–10 minutes, for anyone who wants to start at F01. See
-> [Express-Setup/README.md](Express-Setup/README.md).
 
 ---
 
@@ -213,23 +214,23 @@ cd SMEC_AMER_AI4ALL_Hackathon_Oct26
 
 ### 3️⃣ Work the Challenges in Order
 
-This is **one continuous build**. D02 needs D01's lakehouses. F01 needs D04's star schema. There are **gates** at the end of each challenge — don't move on until yours is green.
+This is **one continuous build**. D02 needs D01's lakehouses. F02 needs D04's star schema. There are **gates** at the end of each challenge — don't move on until yours is green.
 
 ```
-D01 ──▶ D02 ──▶ D03 ──▶ D04 ──▶ F01 ──▶ A01 ──▶ A02
+D01 ──▶ D02 ──▶ D03 ──▶ D04 ──▶ F02 ──▶ A01 ──▶ A02
  ⚙️      🥉      🥈      🥇      🤖      🔌      🔐
 └──────── Track 1 ────────┘  └Track 2┘  └── Track 3 ──┘
 ```
 
 ### ⚡ Only here for the agent? Skip Track 1
 
-If the data engineering isn't why you came, **[Express Setup](Express-Setup/README.md)**
-builds the same Gold layer with one notebook in ~5–10 minutes. Same tables, same column
-names — F01 onwards works unchanged.
+If the data engineering isn't why you came, **[F01 — Express Setup](02-Data_Agent/F01%20-%20Express%20Setup/01-challenge.md)**
+builds the same Gold layer with one notebook in ~15 minutes. Same tables, same column
+names — F02 onwards works unchanged.
 
 ```
-    ⚡ Express-Setup  ──────────────▶ F01 ──▶ A01 ──▶ A02
-    (one notebook, ~5 min)            🤖      🔌      🔐
+    F01 Express Setup ──────▶ F02 ──▶ A01 ──▶ A02
+    (one notebook, ~15 min)    🤖      🔌      🔐
 ```
 
 Worth reading [D04's challenge](01-Data_Platform/D04%20-%20Gold%20Star%20Schema/04-challenge.md)
@@ -257,7 +258,8 @@ Each challenge ships a `solution.md`. Try the challenge first — the solutions 
 
 | Challenge | Title | You Build | Gate |
 |-----------|-------|-----------|------|
-| **F01** | [Fabric Data Agent](02-Data_Agent/F01%20-%20Fabric%20Data%20Agent/01-challenge.md) | Published data agent over Gold, with instructions + example queries | 4/5 questions correct, out-of-scope refused |
+| **F01** | [Express Setup](02-Data_Agent/F01%20-%20Express%20Setup/01-challenge.md) ⚠️ *only if you skipped D01–D04* | The Gold layer, via one notebook | Five Gold tables, boroughs populated |
+| **F02** | [Fabric Data Agent](02-Data_Agent/F02%20-%20Fabric%20Data%20Agent/02-challenge.md) | Published data agent over Gold, with instructions + example queries | 4/5 questions correct, out-of-scope refused |
 
 > 💡 **Why its own track?** It's a Fabric item, but it isn't data engineering — and it's
 > an agent, but it isn't Azure. It's the *interface* between the two: Track 1 hands it a
@@ -283,7 +285,7 @@ Focus on **D02–D04**. The interesting parts are the *decisions*, not the Spark
 
 ### 🤖 AI Engineer
 
-Focus on **F01–A01**. The counter-intuitive lessons:
+Focus on **F02–A01**. The counter-intuitive lessons:
 - The data agent's *description* is the routing decision — not your system prompt
 - Example queries (few-shot) beat prompt tuning for NL2SQL accuracy
 - MCP vs `FabricTool`: the auth models differ in a way that decides your architecture

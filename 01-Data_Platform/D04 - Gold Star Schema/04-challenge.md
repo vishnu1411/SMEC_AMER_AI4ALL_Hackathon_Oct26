@@ -8,7 +8,7 @@ Here's why this challenge matters more than it looks:
 
 > **A Fabric data agent generates SQL from your table and column NAMES. The schema you point it at is, quite literally, its prompt.**
 
-Everything you do in F01 — instructions, example queries, tuning — is downstream of this. Get the model right and the agent writes correct SQL almost immediately. Get it wrong and you'll spend the afternoon fighting symptoms.
+Everything you do in F02 — instructions, example queries, tuning — is downstream of this. Get the model right and the agent writes correct SQL almost immediately. Get it wrong and you'll spend the afternoon fighting symptoms.
 
 ### ⏱️ Estimated Time
 
@@ -125,17 +125,17 @@ Denormalising the one or two attributes people actually filter on trades a littl
 
 Build `agg_daily_borough` if you want fast Power BI visuals.
 
-> ⚠️ **Do not add it to the data agent's tables in F01.** It invites the agent to answer from a summary when the user asked something the summary cannot express.
+> ⚠️ **Do not add it to the data agent's tables in F02.** It invites the agent to answer from a summary when the user asked something the summary cannot express.
 
 ### 7. Validate With Real Questions
 
-Run the questions you'll ask the agent in F01:
+Run the questions you'll ask the agent in F02:
 
 - Which borough generates the most revenue?
 - What's the busiest day of the week? *(needs `dim_date`)*
 - Do people tip more on card than cash?
 
-**If the SQL is wrong here, it'll be wrong in F01 too** — except there you'll blame the AI.
+**If the SQL is wrong here, it'll be wrong in F02 too** — except there you'll blame the AI.
 
 ---
 
@@ -228,10 +228,10 @@ Because the agent writes the SQL. Fewer required joins = fewer chances to write 
 
 ### 🎯 Next Steps
 
-Track 1 is complete: raw blob → governed dimensional model. **F01** puts a conversational AI agent on top of it.
+Track 1 is complete: raw blob → governed dimensional model. **F02** puts a conversational AI agent on top of it.
 
 ---
 
 ## 🎯 Ready for Track 2 — the Agent Platform?
 
-👉 **[Continue to F01 - Fabric Data Agent](../../02-Data_Agent/F01%20-%20Fabric%20Data%20Agent/01-challenge.md)**
+👉 **[Continue to F02 - Fabric Data Agent](../../02-Data_Agent/F02%20-%20Fabric%20Data%20Agent/02-challenge.md)**

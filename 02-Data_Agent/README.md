@@ -3,18 +3,30 @@
 **The serving layer.** Put a conversational, natural-language interface on the Gold star
 schema you built in Track 1 — and publish it as an MCP endpoint that anything can consume.
 
-## 📚 Challenge
+## 📚 Challenges
 
-| # | Challenge | Time | You Build |
-|---|-----------|------|-----------|
-| **F01** | [Fabric Data Agent](F01%20-%20Fabric%20Data%20Agent/01-challenge.md) | 60 min | Published NL-to-SQL agent over Gold, exposed as an MCP server |
+| # | Challenge | Time | You Build | When |
+|---|-----------|------|-----------|------|
+| **F01** | [Express Setup](F01%20-%20Express%20Setup/01-challenge.md) | 15 min | The Gold layer, via one notebook | ⚠️ **Only if you skipped D01–D04** |
+| **F02** | [Fabric Data Agent](F02%20-%20Fabric%20Data%20Agent/02-challenge.md) | 60 min | Published NL-to-SQL agent over Gold, exposed as an MCP server | Everyone |
 
-**Prerequisite:** [Track 1](../01-Data_Platform/README.md) complete — `fact_trip` and four
-dimensions in `lh_gold`.
+**Prerequisite:** either [Track 1](../01-Data_Platform/README.md) complete, **or** F01.
 
-> ⚡ **Or skip it.** [Express Setup](../Express-Setup/README.md) builds the same Gold
-> layer with one notebook in ~5–10 minutes. Same schema, so everything in F01 works
-> unchanged.
+### 🧭 Which path are you on?
+
+```
+  Did Track 1 (D01-D04)?  ─── yes ──▶  skip F01  ─────────▶  F02
+                          ─── no  ──▶  F01 (15 min)  ─────▶  F02
+```
+
+F01 produces the **identical Gold schema** Track 1 does — same tables, same column names
+— so F02 works unchanged either way. The one difference: F01 loads a 7-day slice rather
+than the full month, which you must reflect in the F02 instructions.
+
+> 💡 **Skipping Track 1?** Read
+> [D04's challenge](../01-Data_Platform/D04%20-%20Gold%20Star%20Schema/04-challenge.md)
+> before F02. Ten minutes, and it explains why the schema is shaped the way it is —
+> the biggest single factor in whether your agent writes correct SQL.
 
 ---
 
@@ -122,6 +134,6 @@ at all.
 
 ## 🎯 Next
 
-👉 **[Start F01 - Fabric Data Agent](F01%20-%20Fabric%20Data%20Agent/01-challenge.md)**
+👉 **[Start F02 - Fabric Data Agent](F02%20-%20Fabric%20Data%20Agent/02-challenge.md)**
 
 Then continue to **[Track 3: Agent Platform](../03-Agent_Platform/README.md)**.

@@ -26,7 +26,7 @@ There are **two agents** in this architecture, built in two separate tracks — 
 are finished before any security work begins.
 
 ```
-  TRACK 2 · F01  ──────────▶  TRACK 3 · A01  ──────────▶  TRACK 3 · A02
+  TRACK 2 · F02  ──────────▶  TRACK 3 · A01  ──────────▶  TRACK 3 · A02
   BUILD AGENT 1               BUILD AGENT 2               SECURE THEM
   in Microsoft Fabric         in Microsoft Foundry        no new agents
 
@@ -40,7 +40,7 @@ are finished before any security work begins.
 
 | Agent | Created in | Challenge | Walkthrough |
 |-------|-----------|-----------|-------------|
-| **Fabric data agent** | Fabric portal | **F01** (Track 2) | [F01 solution §1](../02-Data_Agent/F01%20-%20Fabric%20Data%20Agent/01-solution.md) |
+| **Fabric data agent** | Fabric portal | **F02** (Track 2) | [F02 solution §1](../02-Data_Agent/F02%20-%20Fabric%20Data%20Agent/02-solution.md) |
 | **Foundry agent** | Foundry portal or SDK | **A01** (this track) | [A01 solution §4](A01%20-%20Foundry%20Agent%20MCP/01-solution.md) |
 
 **A02 creates no agents.** It adds row-level security, tracing and audit to what already
@@ -53,7 +53,7 @@ exists — so if A02 breaks something, you know the agent itself was working.
 ```
 ┌──────────────────┐    ┌─────────────────────┐    ┌────────────────────────┐
 │ Foundry          │    │ Foundry Agent       │    │ Fabric Data Agent      │
-│ Playground       │───▶│ Service    (A01)    │───▶│ (MCP server)   (F01)   │
+│ Playground       │───▶│ Service    (A01)    │───▶│ (MCP server)   (F02)   │
 │                  │    │ acts as MCP client  │MCP │                        │
 └──────────────────┘    └──────────┬──────────┘    │ • ONE tool exposed     │
                                    │               │ • description = routing│
@@ -72,10 +72,10 @@ exists — so if A02 breaks something, you know the agent itself was working.
 
 ### 1. The description *is* the routing decision
 
-The Fabric data agent's description — written at publish time in **F01** — becomes the
+The Fabric data agent's description — written at publish time in **F02** — becomes the
 **MCP tool description** that Foundry's model reads to decide whether to call it at all.
 
-> If your Foundry agent never calls the tool, go fix the description in F01 and
+> If your Foundry agent never calls the tool, go fix the description in F02 and
 > republish. Not your Foundry system prompt. The routing decision happens before your
 > prompt matters.
 

@@ -19,7 +19,7 @@ sequenceDiagram
     U->>PG: "Which borough makes the most money?"
     PG->>AS: add message to thread, create run
     AS->>M: question + MCP tool schema<br/>(server_label, tool description)
-    Note over M: Reads the TOOL DESCRIPTION<br/>(written in F01) to decide<br/>if this is a data question
+    Note over M: Reads the TOOL DESCRIPTION<br/>(written in F02) to decide<br/>if this is a data question
     M-->>AS: tool_call: fabric_data_agent
     rect rgb(255, 245, 220)
     Note over AS: if require_approval = "always"<br/>the run PAUSES here for a human
@@ -63,7 +63,7 @@ sequenceDiagram
 **Step 4.** The model never called the tool.
 
 The MCP tool description is inherited from your Fabric data agent's *description*
-field — the one you wrote when publishing in F01. Fix it there and republish.
+field — the one you wrote when publishing in F02. Fix it there and republish.
 
 No amount of Foundry system-prompt tuning fixes a bad tool description, because the
 routing decision happens before your prompt matters.

@@ -24,18 +24,18 @@ import json
 import pathlib
 import sys
 
-# reuse the F01 modules rather than duplicating the MCP client
-F01_SRC = pathlib.Path(__file__).resolve().parents[2] / "@@D_F01@@" / "src"
-sys.path.insert(0, str(F01_SRC))
+# reuse the F02 modules rather than duplicating the MCP client
+F02_SRC = pathlib.Path(__file__).resolve().parents[2] / "@@D_F02@@" / "src"
+sys.path.insert(0, str(F02_SRC))
 
 try:
     from auth import whoami
     from config import ConfigError, settings
     from fabric_mcp import FabricDataAgentMCP, diagnose
 except ImportError as e:
-    print(f"Could not import the F01 modules: {e}")
-    print(f"Expected them at: {F01_SRC}")
-    print("Complete F01 first, and run this from the A01 folder.")
+    print(f"Could not import the F02 modules: {e}")
+    print(f"Expected them at: {F02_SRC}")
+    print("Complete F02 first, and run this from the A01 folder.")
     raise SystemExit(2)
 
 RESULTS = pathlib.Path("rls-evidence.json")
@@ -62,7 +62,7 @@ def main() -> int:
         settings.require_fabric()
     except ConfigError as e:
         print(f"config error: {e}")
-        print("Copy F01's .env, or set FABRIC_MCP_URL.")
+        print("Copy F02's .env, or set FABRIC_MCP_URL.")
         return 2
 
     # 1. who are we?

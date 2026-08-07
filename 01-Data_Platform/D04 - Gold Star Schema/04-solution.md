@@ -206,7 +206,7 @@ agg_daily = (
 )
 ```
 
-Useful for Power BI. **Keep it out of the agent's table list in F01.** Given both, the agent may answer from the summary when the user asked something the summary can't express — and the answer will look confident and be wrong.
+Useful for Power BI. **Keep it out of the agent's table list in F02.** Given both, the agent may answer from the summary when the user asked something the summary can't express — and the answer will look confident and be wrong.
 
 ---
 
@@ -237,7 +237,7 @@ display(spark.sql("""
 
 ### 💡 Why Run These Now
 
-These are the **exact questions you'll ask the agent in F01**. If the SQL is wrong here, it will be wrong there — except there you'll blame the AI and start tuning prompts.
+These are the **exact questions you'll ask the agent in F02**. If the SQL is wrong here, it will be wrong there — except there you'll blame the AI and start tuning prompts.
 
 **Validate the model first. Then blame the model.**
 
@@ -311,4 +311,4 @@ You've built a governed dimensional model from a raw public blob. **Track 2** pu
 
 ## 🎯 Ready for Track 2 — the Agent Platform?
 
-👉 **[Continue to F01 - Fabric Data Agent](../../02-Data_Agent/F01%20-%20Fabric%20Data%20Agent/01-challenge.md)**
+👉 **[Continue to F02 - Fabric Data Agent](../../02-Data_Agent/F02%20-%20Fabric%20Data%20Agent/02-challenge.md)**

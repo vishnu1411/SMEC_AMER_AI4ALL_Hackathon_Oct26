@@ -28,7 +28,7 @@ It's also where you meet the question that decides your entire governance story:
 
 ### Completed Challenges
 
-- ✅ **F01** — data agent **published**, MCP URL copied
+- ✅ **F02** — data agent **published**, MCP URL copied
 
 ### Azure Requirements
 
@@ -46,7 +46,7 @@ It's also where you meet the question that decides your entire governance story:
 │ Playground       │───▶│ Service             │───▶│ (MCP server)           │
 │                  │    │ (MCP client)        │MCP │                        │
 └──────────────────┘    └──────────┬──────────┘    │ • ONE tool exposed     │
-                                   │               │ • description from F01 │
+                                   │               │ • description from F02 │
                                    ▼               └───────────┬────────────┘
                         ┌─────────────────────┐                │
                         │ Model deployment    │                ▼
@@ -84,7 +84,7 @@ An SDK handles this. A `curl` will not.
 
 ### 1. Understand the Endpoint
 
-Your MCP URL from F01:
+Your MCP URL from F02:
 
 ```
 https://api.fabric.microsoft.com/v1/mcp/workspaces/{workspaceId}/dataagents/{dataAgentId}/agent
@@ -110,7 +110,7 @@ python scripts/probe_fabric.py -q "which borough generates the most revenue?"
 
 > 💡 **Why this matters:** debugging "my agent returns nothing" is miserable if you can't tell a Fabric problem from a Foundry problem. This isolates one half. Do it every time.
 
-**Check the tool description it reports** — that's your F01 description, and it's what drives routing in step 4.
+**Check the tool description it reports** — that's your F02 description, and it's what drives routing in step 4.
 
 ### 3. Understand the Token Question
 
@@ -157,13 +157,13 @@ Plus an `Authorization: Bearer <fabric-token>` header.
 
 ### 5. Write the Foundry Agent's Instructions
 
-Different job from F01. The Fabric agent knows the *data*; the Foundry agent decides *when to use the tool* and how to present the answer.
+Different job from F02. The Fabric agent knows the *data*; the Foundry agent decides *when to use the tool* and how to present the answer.
 
 Must cover: never invent numbers, always attribute figures to the tool, and — critically — **if the tool returns an authorization error, report it plainly and do not attempt to work around it**.
 
 ### 6. Test in the Playground
 
-Ask the same questions from F01. Then compare: are the answers the same? If not, something in the wiring changed the meaning.
+Ask the same questions from F02. Then compare: are the answers the same? If not, something in the wiring changed the meaning.
 
 ---
 
@@ -203,7 +203,7 @@ A Foundry agent with your Fabric data agent attached as an MCP tool, answering t
 - [ ] `.env` configured with the MCP URL
 - [ ] `probe_fabric.py --whoami` shows the expected identity
 - [ ] `probe_fabric.py` connects and discovers **one** tool
-- [ ] The reported tool description matches my F01 description
+- [ ] The reported tool description matches my F02 description
 - [ ] `probe_fabric.py -q "..."` returns a real grounded answer
 - [ ] Foundry agent created with the MCP tool attached
 - [ ] Playground answers a taxi question end to end
@@ -238,7 +238,7 @@ MCP SDK 2.x renamed it to `streamable_http_client`, changed headers to a pre-bui
 Fixed by design — it uses `AzureCliCredential` and fails fast rather than silently launching an interactive login. Run `az login` first.
 
 **❌ The Foundry agent never calls the tool**
-Your **F01 description** is too vague. Go back and fix it there, not in the Foundry prompt.
+Your **F02 description** is too vague. Go back and fix it there, not in the Foundry prompt.
 
 **❌ Playground returns a Fabric auth error**
 The header token has expired (~1 hour). Mint a fresh one.

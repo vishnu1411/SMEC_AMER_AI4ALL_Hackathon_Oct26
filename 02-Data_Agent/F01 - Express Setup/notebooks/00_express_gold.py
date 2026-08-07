@@ -2,9 +2,9 @@
 # =============================================================================
 # EXPRESS SETUP — Bronze -> Silver -> Gold in a single run
 # =============================================================================
-# Use this if you want to start at F01 (the Fabric data agent) and skip Track 1.
+# Use this if you want to start at F02 (the Fabric data agent) and skip Track 1.
 #
-# It produces the EXACT SAME Gold schema as D01-D04, so F01's instructions and
+# It produces the EXACT SAME Gold schema as D01-D04, so F02's instructions and
 # example queries work unchanged. Same table names, same column names, same
 # semantics. Nothing downstream knows the difference.
 #
@@ -315,15 +315,15 @@ display(spark.sql("""
     FROM fact_trip GROUP BY payment_type ORDER BY trips DESC
 """))
 
-# The actual date range, so you can put a true statement in the F01 instructions.
+# The actual date range, so you can put a true statement in the F02 instructions.
 rng = spark.sql("SELECT MIN(pickup_datetime) AS a, MAX(pickup_datetime) AS b FROM fact_trip").collect()[0]
 
 print("\n" + "=" * 70)
 print("  DONE. lh_gold now holds the same star schema D01-D04 produces.")
 print()
 print(f"  Your data covers:  {rng['a']}  ->  {rng['b']}")
-print("  Use THAT range in the F01 data agent instructions, not 'June 2018',")
+print("  Use THAT range in the F02 data agent instructions, not 'June 2018',")
 print("  or the agent will misreport the period it can answer for.")
 print()
-print("  Next:  02-Data_Agent/F01 - Fabric Data Agent/01-challenge.md")
+print("  Next:  02-Data_Agent/F02 - Fabric Data Agent/02-challenge.md")
 print("=" * 70)

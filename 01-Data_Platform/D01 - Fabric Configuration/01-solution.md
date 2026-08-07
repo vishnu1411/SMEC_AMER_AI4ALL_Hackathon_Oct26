@@ -23,7 +23,7 @@ Build the workspace and three lakehouses that every later challenge depends on �
 
 ## 1\. Verify Your Capacity
 
-**Why first:** the Fabric **data agent** item only exists on paid **F2+** capacity. On a Free Trial it silently never appears — and you won't find out until F01, five hours from now.
+**Why first:** the Fabric **data agent** item only exists on paid **F2+** capacity. On a Free Trial it silently never appears — and you won't find out until F02, five hours from now.
 
 ### Steps
 
@@ -43,7 +43,7 @@ fabric-hack-cap      F2      East US       Active
 ✅ **F2, F4, F8, F64…** or **P1+** → good
 ❌ **Trial** or **FT1** → the data agent will not appear. Stop and resolve this now.
 
-> 💡 **If you only have a trial:** you can still complete D01–D04 (the medallion pipeline works fine). F01–A02 need paid capacity. Pair up with someone who has one.
+> 💡 **If you only have a trial:** you can still complete D01–D04 (the medallion pipeline works fine). F02–A02 need paid capacity. Pair up with someone who has one.
 
 ---
 
@@ -61,7 +61,7 @@ fabric-hack-cap      F2      East US       Active
 
 **Manage access** → confirm you are **Admin** or **Member**.
 
-> ⚠️ **Contributor is not enough** to create a data agent in F01. This is a genuinely confusing one — Contributor can create lakehouses and notebooks, so everything seems fine until it isn't.
+> ⚠️ **Contributor is not enough** to create a data agent in F02. This is a genuinely confusing one — Contributor can create lakehouses and notebooks, so everything seems fine until it isn't.
 
 ### Expected Outcome
 

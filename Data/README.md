@@ -69,7 +69,7 @@ These are real, and they're the reason D03 exists. Approximate counts for one mo
 **Cash tips are not recorded.** So a naive "average tip by payment type" shows cash
 customers tipping ~0% — technically true and completely misleading.
 
-This belongs in the data agent's instructions (F01). It's a **domain** fact no model
+This belongs in the data agent's instructions (F02). It's a **domain** fact no model
 could infer, and getting it wrong makes the agent confidently misleading rather than
 merely wrong.
 

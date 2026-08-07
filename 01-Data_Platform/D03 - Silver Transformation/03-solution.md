@@ -218,7 +218,7 @@ Note both numeric **and** alphabetic codes — the source changed encoding over 
 
 ### 💡 Derive Once, Here
 
-If `tip_percentage` lives in Silver, **every** consumer gets the same definition — including the AI agent in F01.
+If `tip_percentage` lives in Silver, **every** consumer gets the same definition — including the AI agent in F02.
 
 If instead each query computes it, you get three answers to "what's the average tip?" depending on whether the denominator was `fare_amount` or `total_amount`. The agent will pick one at random, and it will look like an AI problem. **It's a modelling problem.**
 

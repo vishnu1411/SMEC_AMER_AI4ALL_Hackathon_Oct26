@@ -3,7 +3,7 @@ audit_summary.py — read the append-only audit log and report what happened.
 
     python scripts/audit_summary.py
     python scripts/audit_summary.py --tail 20
-    python scripts/audit_summary.py --path ../F01*/audit/audit.jsonl
+    python scripts/audit_summary.py --path ../F02*/audit/audit.jsonl
 
 WHY THIS IS SEPARATE FROM TRACING
 ---------------------------------
@@ -26,7 +26,7 @@ from collections import Counter
 
 DEFAULT_PATHS = [
     pathlib.Path("audit/audit.jsonl"),
-    pathlib.Path("../@@D_F01@@/audit/audit.jsonl"),
+    pathlib.Path("../@@D_F02@@/audit/audit.jsonl"),
 ]
 
 
@@ -57,7 +57,7 @@ def main() -> int:
         print("No audit log found. Looked in:")
         for p in candidates:
             print(f"  {p.resolve()}")
-        print("\nRun a query first (F01: python scripts/probe_fabric.py -q \"...\").")
+        print("\nRun a query first (F02: python scripts/probe_fabric.py -q \"...\").")
         return 1
 
     rows = load(path)

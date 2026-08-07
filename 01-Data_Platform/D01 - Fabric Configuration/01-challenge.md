@@ -184,7 +184,7 @@ You're in a personal *My workspace* rather than a real workspace, or the workspa
 No capacity is assigned to you. You need to be a **capacity admin**, or ask one to grant you access.
 
 **❌ "Everything works, but there's no Data agent item"**
-The classic. Your capacity is Free Trial or below F2. This will not surface until F01, so verify it now — that's why it's Step 1.
+The classic. Your capacity is Free Trial or below F2. This will not surface until F02, so verify it now — that's why it's Step 1.
 
 **❌ "My colleague can't see the workspace"**
 Add them explicitly under **Manage access**. Capacity access and workspace access are separate.

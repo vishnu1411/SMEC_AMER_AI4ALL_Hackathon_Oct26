@@ -128,7 +128,7 @@ You don't need to be an expert in any of these, but you'll move faster if you're
 
 | Area | Level | Used in |
 |------|-------|---------|
-| **SQL** | Comfortable with `JOIN`, `GROUP BY` | D03, D04, F01, A02 |
+| **SQL** | Comfortable with `JOIN`, `GROUP BY` | D03, D04, F02, A02 |
 | **Python / PySpark** | Can read and modify a notebook | D02, D03, D04 |
 | **Dimensional modelling** | Aware of facts vs dimensions | D04 |
 | **Entra ID / OAuth** | Aware of tokens and scopes | A01, A02 |
