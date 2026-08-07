@@ -249,7 +249,7 @@ Real artifact of near-zero durations. Either tighten `trip_over_24h`'s inverse (
 
 - [Materialized lake views](https://learn.microsoft.com/fabric/data-engineering/materialized-lake-views/tutorial) — declare these transformations in SQL with built-in data quality constraints instead of hand-built pipelines
 - [Delta MERGE](https://learn.microsoft.com/azure/databricks/delta/merge) — for incremental loads rather than overwrite
-- [Data quality in Fabric](https://learn.microsoft.com/fabric/governance/data-quality-overview)
+- [Data governance and compliance in Fabric](https://learn.microsoft.com/fabric/governance/governance-compliance-overview)
 
 ### 🔧 Development Tools
 

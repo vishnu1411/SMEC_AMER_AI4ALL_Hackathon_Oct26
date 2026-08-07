@@ -123,7 +123,7 @@ aggressive — and because D03 counts each rule separately, you'll know which.
 |------|-----|
 | **More data** | Add months to `MONTHS` in D02. Everything downstream re-runs unchanged |
 | **Green taxi / FHV** | Same container, `green` and `fhv` folders. Union in Silver |
-| **Weather** | [NOAA GHCN](https://learn.microsoft.com/azure/open-datasets/dataset-noaa-ghcn-daily) — a `dim_weather` joined on date makes *"do people tip more when it rains?"* answerable. Great demo question |
+| **Weather** | [Azure Open Datasets catalogue](https://learn.microsoft.com/azure/open-datasets/dataset-catalog) has NOAA weather data — a `dim_weather` joined on date makes *"do people tip more when it rains?"* answerable. Great demo question |
 | **Your own data** | Replace **D02 only**. Silver and Gold are the contract |
 
 ---
