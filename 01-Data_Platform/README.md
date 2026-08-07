@@ -89,3 +89,7 @@ dashboard has fixed questions. An agent doesn't.
 👉 **[Start with D01 - Fabric Configuration](D01%20-%20Fabric%20Configuration/01-challenge.md)**
 
 Once Gold is built, continue to **[Track 2: Data Agent](../02-Data_Agent/README.md)**.
+
+> ⚡ **Short on time?** [Express Setup](../Express-Setup/README.md) produces this track's
+> output — the same Gold star schema — with one notebook in ~5–10 minutes. You'll skip
+> the reasoning, which is most of the value here, but you'll be unblocked for F01.

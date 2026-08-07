@@ -1,5 +1,24 @@
 # 🏆 F01 - Fabric Data Agent Challenge: Natural Language Over Governed Data
 
+> ## ⚡ Haven't done Track 1?
+>
+> You don't have to. **[Express Setup](../../Express-Setup/README.md)** builds the same
+> Gold layer with one notebook in ~5–10 minutes:
+>
+> 1. Create a workspace on paid F2+ capacity, and **one** lakehouse named `lh_gold`
+> 2. Run [`Express-Setup/notebooks/00_express_gold.py`](../../Express-Setup/notebooks/00_express_gold.py)
+> 3. Come back here
+>
+> It produces the **identical schema** — same tables, same column names — so everything
+> below works unchanged. One adjustment: it loads 7 days rather than the full month, and
+> prints the real date range at the end. Use *that* range in your instructions instead of
+> "June 2018".
+>
+> 💡 If you're skipping Track 1, spend ten minutes on
+> [D04's challenge](../../01-Data_Platform/D04%20-%20Gold%20Star%20Schema/04-challenge.md)
+> first. It explains why the schema looks the way it does, and that's the single biggest
+> factor in whether your agent writes correct SQL.
+
 ## 📖 Challenge Overview
 
 Put a conversational AI agent on the Gold star schema you built in D04 — one that turns "which borough makes the most money?" into correct SQL, and refuses to make things up when it can't answer.
@@ -27,6 +46,7 @@ The counter-intuitive part: **almost none of the quality comes from the AI.** It
 ### Completed Challenges
 
 - ✅ **D04** — `fact_trip` and four dimensions populated in `lh_gold`
+- ⚡ **or** [Express Setup](../../Express-Setup/README.md) — same Gold layer, one notebook, ~5–10 min
 
 ### Azure Requirements
 

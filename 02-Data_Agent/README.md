@@ -12,6 +12,10 @@ schema you built in Track 1 — and publish it as an MCP endpoint that anything 
 **Prerequisite:** [Track 1](../01-Data_Platform/README.md) complete — `fact_trip` and four
 dimensions in `lh_gold`.
 
+> ⚡ **Or skip it.** [Express Setup](../Express-Setup/README.md) builds the same Gold
+> layer with one notebook in ~5–10 minutes. Same schema, so everything in F01 works
+> unchanged.
+
 ---
 
 ## 🎯 Why This Is Its Own Track

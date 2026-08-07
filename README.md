@@ -150,6 +150,10 @@ SMEC_AMER_AI4ALL_Hackathon_Oct26/
     └── README.md
 ```
 
+> ⚡ Plus **`Express-Setup/`** — a single notebook that builds the Track 1 output in
+> ~5–10 minutes, for anyone who wants to start at F01. See
+> [Express-Setup/README.md](Express-Setup/README.md).
+
 ---
 
 ## 📐 Overall Architecture
@@ -214,7 +218,23 @@ This is **one continuous build**. D02 needs D01's lakehouses. F01 needs D04's st
 ```
 D01 ──▶ D02 ──▶ D03 ──▶ D04 ──▶ F01 ──▶ A01 ──▶ A02
  ⚙️      🥉      🥈      🥇      🤖      🔌      🔐
+└──────── Track 1 ────────┘  └Track 2┘  └── Track 3 ──┘
 ```
+
+### ⚡ Only here for the agent? Skip Track 1
+
+If the data engineering isn't why you came, **[Express Setup](Express-Setup/README.md)**
+builds the same Gold layer with one notebook in ~5–10 minutes. Same tables, same column
+names — F01 onwards works unchanged.
+
+```
+    ⚡ Express-Setup  ──────────────▶ F01 ──▶ A01 ──▶ A02
+    (one notebook, ~5 min)            🤖      🔌      🔐
+```
+
+Worth reading [D04's challenge](01-Data_Platform/D04%20-%20Gold%20Star%20Schema/04-challenge.md)
+even if you skip the rest — it explains why the schema looks the way it does, which is
+the biggest factor in whether your agent writes correct SQL.
 
 ### 4️⃣ Use the Solutions Honestly
 
