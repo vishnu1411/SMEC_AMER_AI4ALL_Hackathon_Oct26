@@ -4,7 +4,7 @@
 
 Welcome to a single, continuous build. Unlike previous events with independent tracks, **every challenge here feeds the next one**. You start with raw public data in a blob container and finish with a governed conversational AI agent that answers questions about it — with row-level security, full traceability, and an audit trail.
 
-![Architecture Overview](Architecture/onelake-medallion-lakehouse-architecture-example.png)
+![Architecture Overview](Architecture/hackathon-architecture.svg)
 
 ## 📋 Table of Contents
 
