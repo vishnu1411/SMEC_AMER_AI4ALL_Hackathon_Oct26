@@ -1,0 +1,292 @@
+# 🏆 A01 - Fabric Data Agent: Solution Walkthrough
+
+## 📖 Objective
+
+Build, tune, test and publish a Fabric data agent over the Gold star schema — and learn that quality comes from configuration, not from the model.
+
+### ⏱️ Estimated Time
+
+**60 minutes**
+
+---
+
+## 🧩 Challenge Steps & Outcomes
+
+## 1\. Create the Data Agent
+
+1. Workspace → **+ New item** → search **Data agent**
+2. Name it `nyc-taxi-agent` → **Create**
+3. **Add data source** → **`lh_gold`**
+
+> ❌ **No Data agent item?** Capacity below F2, Free Trial, or you're only a Contributor. See D01.
+
+---
+
+## 2\. Select Exactly Five Tables
+
+| ✅ Select | ❌ Don't |
+|-----------|---------|
+| `fact_trip` | `agg_daily_borough` |
+| `dim_date` | anything in `lh_silver` |
+| `dim_location` | anything in `lh_bronze` |
+| `dim_payment_type` | |
+| `dim_rate_code` | |
+
+### 💡 Why Not Include the Aggregate
+
+Given both `fact_trip` and `agg_daily_borough`, the agent will sometimes choose the aggregate — it's smaller and looks like a shortcut. Then:
+
+> **User:** "Do people tip more at 2am?"
+> **Agent:** *queries `agg_daily_borough`, which has no hour column, and produces a confident answer about something else*
+
+Worse than an error, because it looks right.
+
+### 💡 Why Not Include Silver
+
+Selecting only Gold is an **access control**. If a prompt injection ever convinced the agent to go looking, Silver and Bronze simply aren't in scope.
+
+---
+
+## 3\. AI Instructions
+
+Paste this into the **AI instructions** pane:
+
+```
+You answer questions about New York City yellow taxi trips.
+
+The data:
+- fact_trip is the fact table, one row per completed taxi trip.
+- Revenue is total_amount (fare + tip + tolls + surcharges). fare_amount is the
+  metered fare only — if someone says "revenue" they mean total_amount.
+- pickup_borough and pickup_zone are already on fact_trip; you do NOT need to join
+  dim_location for simple borough or zone questions.
+- Join dim_date on date_key for anything involving day of week, month, or weekends.
+- The data covers June 2018 only. If someone asks about "this year" or "last month",
+  say plainly which period the data actually covers and answer for that.
+
+Rules:
+- Always state the period and the currency (USD) for any figure.
+- tip_percentage is already calculated as a percentage of fare_amount. Do not
+  recalculate it.
+- Cash tips are NOT recorded in this dataset. If asked about tipping, say so — it
+  materially changes the interpretation.
+- If a question cannot be answered from these tables, say what is missing. Never
+  substitute a similar metric without saying you did.
+- Never guess a number.
+```
+
+### 💡 Every Line Prevents a Specific Failure
+
+| Line | The failure it prevents |
+|------|------------------------|
+| "Revenue is total_amount" | Agent uses `fare_amount`; numbers are ~18% low and nobody notices |
+| "borough is already on fact_trip" | Unnecessary join, sometimes written wrong |
+| "Join dim_date for day of week" | Agent invents `DATEPART`/`EXTRACT`/`date_format` |
+| "**June 2018 only**" | "Last month" returns an empty set with no explanation |
+| "tip_percentage is already calculated" | Double-calculation → 14.8% becomes 0.148% |
+| "**Cash tips are NOT recorded**" | "Cash customers tip 0%" — technically true, completely misleading |
+| "Never guess a number" | The single most important line in the file |
+
+> 💡 The cash-tips caveat is the one that impresses reviewers. It's a **domain** fact that no amount of model capability could infer, and getting it wrong makes the agent confidently misleading rather than merely wrong.
+
+---
+
+## 4\. Example Queries — the Highest-Leverage Step
+
+**Example queries** pane → add these:
+
+```sql
+-- Q: Which borough generates the most revenue?
+SELECT pickup_borough, ROUND(SUM(total_amount),2) AS revenue, COUNT(*) AS trips
+FROM fact_trip GROUP BY pickup_borough ORDER BY revenue DESC;
+
+-- Q: What is the busiest day of the week?
+SELECT d.day_of_week, COUNT(*) AS trips
+FROM fact_trip f JOIN dim_date d ON f.date_key = d.date_key
+GROUP BY d.day_of_week, d.day_of_week_number ORDER BY d.day_of_week_number;
+
+-- Q: Do people tip more on card than cash?
+SELECT payment_type, COUNT(*) AS trips, ROUND(AVG(tip_percentage),2) AS avg_tip_pct
+FROM fact_trip GROUP BY payment_type ORDER BY trips DESC;
+
+-- Q: What are the busiest pickup hours?
+SELECT pickup_hour, COUNT(*) AS trips, ROUND(AVG(total_amount),2) AS avg_fare
+FROM fact_trip GROUP BY pickup_hour ORDER BY pickup_hour;
+
+-- Q: Which airport trips are most valuable?
+SELECT l.zone_name, COUNT(*) AS trips, ROUND(AVG(f.total_amount),2) AS avg_fare
+FROM fact_trip f JOIN dim_location l ON f.pickup_location_key = l.location_key
+WHERE l.is_airport = true
+GROUP BY l.zone_name ORDER BY trips DESC;
+```
+
+### 💡 Why These Five
+
+Each teaches a different **shape**, not just an answer:
+
+| Example | Teaches |
+|---------|---------|
+| Revenue by borough | Use `total_amount`; borough is on the fact |
+| Busiest day | How to join `dim_date`, and to order by the *number* |
+| Tip by payment | `tip_percentage` is pre-computed; group by the decoded label |
+| Busiest hours | `pickup_hour` exists; no date maths needed |
+| Airport trips | Use the `is_airport` boolean, not a `LIKE` |
+
+The agent generalises from these to questions you never wrote.
+
+### ⚠️ Validate Every One
+
+> Fabric **only** uses example queries that contain valid SQL and match the selected schema. Invalid ones are **silently ignored** — no warning, no error.
+
+If your examples "aren't working", they were probably dropped. Run each in the `lh_gold` SQL analytics endpoint first.
+
+---
+
+## 5\. Test Systematically
+
+Ask each, and **expand the generated SQL every time**:
+
+| # | Question | Expect |
+|---|----------|--------|
+| 1 | "Which borough makes the most money?" | Manhattan, ~$118M, uses `total_amount` |
+| 2 | "What's the busiest hour of the day?" | Uses `pickup_hour`, no date maths |
+| 3 | "Do card payers tip more than cash?" | Mentions cash tips aren't recorded |
+| 4 | "How long is the average trip from JFK?" | Uses `is_airport` or zone name |
+| 5 | **"How many drivers do we employ?"** | **Refuses** — no such data |
+
+### 💡 Question 5 Is the Important One
+
+A trustworthy agent:
+
+> *"I don't have employee or driver data. This dataset contains trip records only — pickup and dropoff times, locations, fares and payment details. There's no driver identifier."*
+
+An untrustworthy one invents a number. If yours does, your refusal instruction is missing or too weak.
+
+**Test the refusal path deliberately.** It's the one nobody tests and the one that burns you in front of an audience.
+
+### 💡 Inspect the SQL, Not Just the Answer
+
+A right answer from wrong SQL is a coincidence you'll pay for later. Check:
+
+- Did it use `total_amount` for revenue?
+- Did it avoid unnecessary joins?
+- Did it recalculate `tip_percentage`?
+
+Iterate on instructions and examples until the **SQL** is right.
+
+---
+
+## 6\. Publish
+
+**Publish**, then write the description:
+
+```
+Answers questions about New York City yellow taxi trips in June 2018: revenue, trip
+counts, fares, tips, distances, durations, and breakdowns by borough, zone, payment
+type, hour and day of week. Use for any question about taxi trips, fares, tipping
+behaviour, or NYC transport patterns.
+```
+
+### 🔑 Why This Text Matters More Than It Looks
+
+In **A02**, this becomes the **MCP tool description**. It is the *only* thing Foundry's model sees when deciding whether to call your agent.
+
+| Description | Result |
+|-------------|--------|
+| "Handles taxi data" | Model can't tell if "what was revenue last month?" applies → doesn't call it |
+| The version above | Model routes correctly |
+
+> 💡 **Most "my agent ignores my data" complaints are description bugs, not model failures.** If A02 misbehaves, come back and fix this — not your Foundry system prompt.
+
+### Get the MCP URL
+
+**Settings** → **Model Context Protocol** tab:
+
+```
+https://api.fabric.microsoft.com/v1/mcp/workspaces/{workspaceId}/dataagents/{dataAgentId}/agent
+```
+
+Save it. You need it in A02.
+
+> ⚠️ **No MCP tab?** You haven't published. The endpoint doesn't exist until you do.
+
+### Draft vs Published
+
+Publishing creates two versions:
+
+- **Draft** — keep tuning
+- **Published** — what colleagues and MCP clients consume
+
+Changes to the draft **don't** affect the published version until you republish. If A02 seems to use stale behaviour, that's why.
+
+---
+
+## ✅ Verification
+
+- [ ] Five tables, no aggregates
+- [ ] Instructions cover all seven points
+- [ ] All example queries valid
+- [ ] 4/5 test questions correct, SQL inspected
+- [ ] Out-of-scope question refused
+- [ ] Published, with a routing-quality description
+- [ ] MCP URL saved
+
+---
+
+## 🆘 Troubleshooting
+
+### Common Issues & Solutions
+
+**❌ Numbers are ~18% too low**
+It used `fare_amount` rather than `total_amount`. Strengthen the instruction and add the revenue example query.
+
+**❌ Example queries seem ignored**
+They failed validation and were silently dropped. Run each in the SQL endpoint first.
+
+**❌ "Last month" returns nothing**
+Data is June 2018. The instructions must state the window and tell the agent to say which period it used.
+
+**❌ Agent fabricates missing data**
+Add the explicit refusal rule. Test it every time you change instructions.
+
+**❌ Tip percentages are ~100× too small**
+It recalculated an already-calculated percentage. That's exactly the line in the instructions — check it's there.
+
+**❌ Unnecessary joins to `dim_location`**
+Tell it plainly that borough is on the fact.
+
+**❌ No Model Context Protocol tab**
+Publish first.
+
+**❌ A02 behaves like an older version**
+You edited the draft without republishing.
+
+### 📞 Support Resources
+
+- 🙋 Coach after **15 minutes**
+- 📖 [Create a Fabric data agent](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+
+---
+
+## 📚 Additional Resources
+
+### 🎓 Advanced Learning
+
+- [Fabric data agent SDK](https://learn.microsoft.com/fabric/data-science/fabric-data-agent-sdk) — automate creation and run evaluations
+- [Data agent evaluation sample](https://github.com/microsoft/fabric-samples/tree/main/docs-samples/data-science/data-agent-sdk) — a scored test suite for your agent
+- [Data agent as an MCP server](https://learn.microsoft.com/fabric/data-science/data-agent-mcp-server)
+
+### 🔧 Development Tools
+
+- [`config/instructions.md`](config/instructions.md) — the instructions, copy-paste ready
+- [`config/example-queries.sql`](config/example-queries.sql) — the example queries
+
+### 🎯 Next Steps
+
+Your agent works in Fabric. **A02** exposes it over MCP and wires it into a Foundry agent — where you'll meet the identity question that decides your whole governance story.
+
+---
+
+## 🎯 Ready for A02 - Foundry Agent MCP?
+
+👉 **[Continue to A02 - Foundry Agent MCP](../A02%20-%20Foundry%20Agent%20MCP/02-challenge.md)**
