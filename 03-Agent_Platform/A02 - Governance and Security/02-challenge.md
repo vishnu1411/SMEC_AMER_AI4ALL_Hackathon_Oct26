@@ -298,7 +298,7 @@ Check `AUDIT_LOG_PATH` in `.env`, and that the directory is writable.
 
 You've built a governed AI agent on a governed data platform, and you can prove both. That's the whole exercise.
 
-**If you have time:** deploy it. See [`../../Architecture/README.md`](../../Architecture/README.md) for the Container Apps and Teams paths.
+**If you have time:** deploy it. See [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md#-deployment-beyond-the-hackathon) for the Container Apps and Teams paths.
 
 ---
 

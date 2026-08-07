@@ -276,7 +276,7 @@ kwargs["tool_resources"] = {
 }
 ```
 
-Read [`Architecture/identity-flow.md`](../../Architecture/identity-flow.md) before anyone
+Read [`ARCHITECTURE.md` → Identity Flow](../../ARCHITECTURE.md#-identity-flow) before anyone
 else uses your agent.
 
 ### ⚠️ About `require_approval`

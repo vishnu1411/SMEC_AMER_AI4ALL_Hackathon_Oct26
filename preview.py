@@ -127,7 +127,8 @@ def collect() -> list[str]:
         for p in ROOT.rglob("*.md")
         if ".git" not in p.parts
     ]
-    order = {"README.md": 0, "COSTS.md": 1, "Prerequisites.md": 2}
+    order = {"README.md": 0, "ARCHITECTURE.md": 1, "DATA.md": 2,
+             "COSTS.md": 3, "Prerequisites.md": 4}
     return sorted(out, key=lambda s: (order.get(s, 3), s))
 
 
@@ -136,8 +137,7 @@ def nav_html(files: list[str]) -> str:
     for f in files:
         parts = f.split("/")
         groups.setdefault("Root" if len(parts) == 1 else parts[0], []).append(f)
-    preferred = ["Root", "01-Data_Platform", "02-Data_Agent", "03-Agent_Platform",
-                 "Architecture", "Data"]
+    preferred = ["Root", "01-Data_Platform", "02-Data_Agent", "03-Agent_Platform"]
     order = preferred + [g for g in sorted(groups) if g not in preferred]
     chunks = []
     for g in order:

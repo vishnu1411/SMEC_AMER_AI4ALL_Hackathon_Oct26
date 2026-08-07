@@ -98,7 +98,7 @@ never had those rows.
 MCP is more portable — and because it *also* accepts a service principal, it's the path
 where you can accidentally ship a shared-identity agent that silently voids RLS.
 
-See **[Architecture/identity-flow.md](../Architecture/identity-flow.md)**.
+See **[ARCHITECTURE.md → Identity Flow](../ARCHITECTURE.md#-identity-flow)**.
 
 ---
 

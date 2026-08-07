@@ -129,7 +129,7 @@ Foundry project in one action.
 - **The NYC Taxi dataset** — free, public, via Azure Open Datasets
 - **Microsoft Purview** — optional in A02; DSPM for AI is separately licensed
 - **Container Apps / Teams deployment** — not part of the hackathon; see
-  [Architecture](Architecture/README.md)
+  [Architecture](ARCHITECTURE.md)
 
 ---
 
