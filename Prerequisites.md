@@ -21,6 +21,11 @@ Fabric data agents require a **paid F2 or higher capacity** (or Power BI Premium
 2. **Settings** ⚙️ → **Admin portal** → **Capacity settings**
 3. Confirm you see an **F2 or larger** capacity, and that it is **running** (not paused)
 
+> 💰 **Cost:** an F2 is **$0.36/hour** — about **$2.88** for an 8-hour event day, and
+> **$0** while paused. Ten teams can share one capacity. Full breakdown in
+> [COSTS.md](COSTS.md). Don't let "we need paid capacity" become a budget objection: it
+> is roughly the price of a coffee per team.
+
 ### 2️⃣ Fabric and Foundry in the Same Tenant
 
 Your Fabric workspace and your Microsoft Foundry project **must be in the same Entra tenant**, and you must sign in to both with the **same account**.
