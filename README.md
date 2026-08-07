@@ -92,6 +92,7 @@ SMEC_AMER_AI4ALL_Hackathon_Oct26/
 ├── LICENSE                                     # 📄 MIT License for code
 ├── LICENSE_DOCS                                # 📄 CC Attribution 4.0 for docs
 ├── Prerequisites.md                            # 🔧 Setup requirements & preparation
+├── preview.py                                  # 🖥️ Local HTML renderer (no deps, offline)
 │
 ├── 🗓️ TRACK 1: DATA PLATFORM (Microsoft Fabric)
 ├── 01-Data_Platform/
@@ -271,6 +272,20 @@ the biggest factor in whether your agent writes correct SQL.
 ### 4️⃣ Use the Solutions Honestly
 
 Each challenge ships a `solution.md`. Try the challenge first — the solutions explain **why**, not just what to click, and they're far more useful after you've hit the problem yourself.
+
+### 5️⃣ Read the Content Offline (Optional)
+
+If you'd rather browse the challenges as rendered pages instead of raw Markdown — with a
+file sidebar, working cross-challenge links, Mermaid diagrams and syntax highlighting —
+there's a zero-dependency local renderer in the repo root:
+
+```bash
+python preview.py
+```
+
+Then open **http://127.0.0.1:8899**. It uses only the Python standard library, needs no
+network access, and touches nothing in the repo. Handy on venue Wi-Fi, or for reviewing
+the whole event on a plane. Press `Ctrl+C` to stop it.
 
 ---
 
