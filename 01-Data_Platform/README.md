@@ -47,7 +47,7 @@ Chosen deliberately:
 
 - **Genuinely big** — 1.5B rows / 50 GB, so partition pruning matters and the layers earn their keep
 - **Genuinely dirty** — negative fares, zero-distance trips, dropoffs before pickups, timestamps in 2084. Silver has real work to do
-- **Has a natural ownership dimension** — borough, which makes the row-level security demo in A03 believable
+- **Has a natural ownership dimension** — borough, which makes the row-level security demo in A02 believable
 
 > ⚡ **Start with one month** (`YEARS=[2018]`, `MONTHS=[6]` ≈ 9M rows). An F2 is 2 capacity
 > units, not a cluster. Add months once the whole chain runs clean.
@@ -79,7 +79,7 @@ dashboard has fixed questions. An agent doesn't.
 | **Lineage** | D02 — `_source`, `_source_slice` | "Why does this table have 9M rows?" stays answerable |
 | **Counted rejections** | D03 — nine rules, each counted | "We dropped 3.1%, here's the breakdown" is defensible; "we cleaned it" is not |
 | **Deterministic dedupe** | D03 — ordered window | A non-reproducible pipeline makes every audit finding unreproducible |
-| **The RLS hook** | D04 — `pickup_borough` on the fact | A03's security policy filters on it |
+| **The RLS hook** | D04 — `pickup_borough` on the fact | A02's security policy filters on it |
 | **Least privilege** | D04 — agent reads Gold only | Limits prompt-injection blast radius to curated data |
 
 ---
@@ -88,4 +88,4 @@ dashboard has fixed questions. An agent doesn't.
 
 👉 **[Start with D01 - Fabric Configuration](D01%20-%20Fabric%20Configuration/01-challenge.md)**
 
-Once Gold is built, continue to **[Track 2: Agent Platform](../02-Agent_Platform/README.md)**.
+Once Gold is built, continue to **[Track 2: Data Agent](../02-Data_Agent/README.md)**.

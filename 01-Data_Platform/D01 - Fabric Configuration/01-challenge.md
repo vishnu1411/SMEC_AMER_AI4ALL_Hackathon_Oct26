@@ -32,7 +32,7 @@ By the end of this challenge you will be able to:
 ### Azure Requirements
 
 - 🔴 **Paid F2+ Fabric capacity** (or Power BI Premium P1+), running and not paused
-- 🔴 **Microsoft Foundry project in the same tenant** (you won't use it until A02, but verify it now)
+- 🔴 **Microsoft Foundry project in the same tenant** (you won't use it until A01, but verify it now)
 - **Member** or **Admin** role on the Fabric workspace
 
 ### Knowledge Prerequisites
@@ -115,7 +115,7 @@ Confirm (or request) these in **Admin portal → Tenant settings**:
 
 ### 5. Confirm the Foundry Project
 
-You won't use Foundry until A02, but verify it **now** so a tenant mismatch doesn't ambush you at 3 PM.
+You won't use Foundry until A01, but verify it **now** so a tenant mismatch doesn't ambush you at 3 PM.
 
 - Foundry project exists **in the same tenant** as Fabric
 - A model is deployed (`gpt-4o-mini` is fine)
@@ -135,7 +135,7 @@ For today, enable them. But be able to answer:
 - In a regulated tenant, who signs off on that?
 - What would you do instead if the answer were "nobody will sign this off"?
 
-> 💡 In **A03** you'll treat this as a demonstrable governance control, not a checkbox.
+> 💡 In **A02** you'll treat this as a demonstrable governance control, not a checkbox.
 
 ---
 
@@ -184,7 +184,7 @@ You're in a personal *My workspace* rather than a real workspace, or the workspa
 No capacity is assigned to you. You need to be a **capacity admin**, or ask one to grant you access.
 
 **❌ "Everything works, but there's no Data agent item"**
-The classic. Your capacity is Free Trial or below F2. This will not surface until A01, so verify it now — that's why it's Step 1.
+The classic. Your capacity is Free Trial or below F2. This will not surface until F01, so verify it now — that's why it's Step 1.
 
 **❌ "My colleague can't see the workspace"**
 Add them explicitly under **Manage access**. Capacity access and workspace access are separate.

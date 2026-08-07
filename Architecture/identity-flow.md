@@ -56,7 +56,7 @@ So if you paste your own `az account get-access-token` output into the header:
 - ❌ **Every** playground user then queries Fabric **as you**
 - ❌ RLS is silently voided — and the answers still look correct
 
-That's why `run_once()` in `A02/src/foundry_agent.py` injects the header **per run**
+That's why `run_once()` in `A01/src/foundry_agent.py` injects the header **per run**
 rather than baking it into the agent definition.
 
 ---

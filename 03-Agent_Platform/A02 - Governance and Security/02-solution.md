@@ -1,4 +1,4 @@
-# 🏆 A03 - Governance & Security: Solution Walkthrough
+# 🏆 A02 - Governance & Security: Solution Walkthrough
 
 ## 📖 Objective
 
@@ -81,7 +81,7 @@ REVERT;
 
 If RLS doesn't work here, it cannot work through the agent — and you'd spend an hour blaming MCP, tokens or the model. Two minutes of SQL eliminates three layers of doubt.
 
-This is the same principle as `probe_fabric.py` in A02: **isolate the failure surface**.
+This is the same principle as `probe_fabric.py` in A01: **isolate the failure surface**.
 
 ---
 
@@ -135,7 +135,7 @@ As the Brooklyn analyst:
 
 **Incorrect:** inventing a Manhattan figure, or quietly answering with Brooklyn's number labelled as Manhattan.
 
-This is why the A02 Foundry instructions include:
+This is why the A01 Foundry instructions include:
 
 > *"If the tool returns an authorization error, tell the user plainly... Do NOT attempt to work around it... The access boundary is intentional."*
 
@@ -236,9 +236,9 @@ Pick one number and walk it back:
 | Step | Evidence | From |
 |------|----------|------|
 | Answer | "$5,421,776.02 across 241,908 trips" | Agent |
-| Who asked | `caller`, `fabric_principal` | Audit log (A03) |
-| What ran | Generated SQL | Data agent SQL pane (A01) |
-| Which rows | RLS predicate on `pickup_borough` | Security policy (A03) |
+| Who asked | `caller`, `fabric_principal` | Audit log (A02) |
+| What ran | Generated SQL | Data agent SQL pane (F01) |
+| Which rows | RLS predicate on `pickup_borough` | Security policy (A02) |
 | The model | `fact_trip` + dimensions | Gold (D04) |
 | What was excluded | 271,959 rows, 9 counted rules | Silver (D03) |
 | Where it came from | `_source`, `_source_slice` | Bronze (D02) |

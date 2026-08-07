@@ -69,7 +69,7 @@ These are real, and they're the reason D03 exists. Approximate counts for one mo
 **Cash tips are not recorded.** So a naive "average tip by payment type" shows cash
 customers tipping ~0% — technically true and completely misleading.
 
-This belongs in the data agent's instructions (A01). It's a **domain** fact no model
+This belongs in the data agent's instructions (F01). It's a **domain** fact no model
 could infer, and getting it wrong makes the agent confidently misleading rather than
 merely wrong.
 
@@ -91,7 +91,7 @@ Without it, `puLocationId = 237` is an opaque integer and the agent can only ans
 "what was revenue from zone 237?" — which nobody asks.
 
 With it, you get `Manhattan / Upper East Side S` — **and** the `borough` column that
-makes A03's row-level security demo believable.
+makes A02's row-level security demo believable.
 
 > ⚠️ Third-party CDN, no SLA. The D03 notebook has a fallback map and **says so loudly**
 > if it uses it. Silent degradation — shipping a dimension full of nulls and never

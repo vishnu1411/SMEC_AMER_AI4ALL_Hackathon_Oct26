@@ -1,5 +1,5 @@
 -- =============================================================================
--- A03 · Row-Level Security on fact_trip
+-- A01 · Row-Level Security on fact_trip
 -- =============================================================================
 -- Run this in the SQL analytics endpoint of lh_gold.
 --

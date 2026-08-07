@@ -1,4 +1,4 @@
-# 🏆 A01 - Fabric Data Agent Challenge: Natural Language Over Governed Data
+# 🏆 F01 - Fabric Data Agent Challenge: Natural Language Over Governed Data
 
 ## 📖 Challenge Overview
 
@@ -18,7 +18,7 @@ The counter-intuitive part: **almost none of the quality comes from the AI.** It
 - ✅ Write AI instructions that prevent the specific ways NL2SQL goes wrong
 - ✅ Use **example queries** (few-shot learning) — the highest-leverage tuning knob available
 - ✅ Test systematically, including the questions the agent **should refuse**
-- ✅ Publish with a description that doubles as the agent's routing signal in A02
+- ✅ Publish with a description that doubles as the agent's routing signal in A01
 
 ---
 
@@ -54,7 +54,7 @@ The counter-intuitive part: **almost none of the quality comes from the AI.** It
         └───────────│  fact_trip, dim_date, dim_location, │
    "Manhattan, at   │  dim_payment_type, dim_rate_code    │
     $118.2M across  │                                     │
-    7.8M trips"     │  RLS/OLS enforced HERE (A03)        │
+    7.8M trips"     │  RLS/OLS enforced HERE (A02)        │
                     └─────────────────────────────────────┘
 ```
 
@@ -138,7 +138,7 @@ That last one matters most. A good agent says "I don't have that data." A bad on
 
 Publish, and write the **description** carefully.
 
-> 🔑 **This description becomes the MCP tool description in A02** — the text Foundry's model reads to decide whether to call your agent at all.
+> 🔑 **This description becomes the MCP tool description in A01** — the text Foundry's model reads to decide whether to call your agent at all.
 
 State **what it knows** and **when to call it**, in the user's words:
 
@@ -151,13 +151,13 @@ Then copy the **MCP server URL** from **Settings → Model Context Protocol**.
 
 ## 🔐 Security & Governance Considerations
 
-**The agent inherits the caller's permissions.** It does not have its own data access. Whoever queries it sees only what they could see in Fabric directly — which is why A03's RLS demo works at all.
+**The agent inherits the caller's permissions.** It does not have its own data access. Whoever queries it sees only what they could see in Fabric directly — which is why A02's RLS demo works at all.
 
 **Least privilege by table selection.** Selecting only Gold means a prompt injection can't reach raw Bronze data. Table selection *is* an access control.
 
 **Refusal is a security property.** An agent that fabricates when it can't answer is worse than no agent — the failure is silent. Test the refusal path deliberately.
 
-**The description is a governance surface.** In A02 an orchestrator uses it to decide routing. A vague description causes an agent to be called for questions it can't answer, producing confident nonsense.
+**The description is a governance surface.** In A01 an orchestrator uses it to decide routing. A vague description causes an agent to be called for questions it can't answer, producing confident nonsense.
 
 ---
 
@@ -238,7 +238,7 @@ You haven't **published** yet. The MCP endpoint only exists after publishing.
 
 - [Data agent concepts](https://learn.microsoft.com/fabric/data-science/concept-data-agent)
 - [Fabric data agent Python SDK](https://learn.microsoft.com/fabric/data-science/fabric-data-agent-sdk) — programmatic creation and evaluation
-- [Data agent as an MCP server](https://learn.microsoft.com/fabric/data-science/data-agent-mcp-server) — read this before A02
+- [Data agent as an MCP server](https://learn.microsoft.com/fabric/data-science/data-agent-mcp-server) — read this before A01
 - [ALM for data agents](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent) — Git integration and deployment pipelines
 
 ### 🔧 Development Tools
@@ -247,10 +247,10 @@ You haven't **published** yet. The MCP endpoint only exists after publishing.
 
 ### 🎯 Next Steps
 
-Your agent works inside Fabric. **A02** connects it to Microsoft Foundry over MCP so any agent — or any MCP client — can use it.
+Your agent works inside Fabric. **A01** connects it to Microsoft Foundry over MCP so any agent — or any MCP client — can use it.
 
 ---
 
-## 🎯 Ready for A02 - Foundry Agent MCP?
+## 🎯 Ready for A01 - Foundry Agent MCP?
 
-👉 **[Continue to A02 - Foundry Agent MCP](../A02%20-%20Foundry%20Agent%20MCP/02-challenge.md)**
+👉 **[Continue to A01 - Foundry Agent MCP](../../03-Agent_Platform/A01%20-%20Foundry%20Agent%20MCP/01-challenge.md)**

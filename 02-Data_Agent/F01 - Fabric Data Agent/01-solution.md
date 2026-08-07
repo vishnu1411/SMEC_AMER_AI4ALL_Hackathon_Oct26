@@ -1,4 +1,4 @@
-# 🏆 A01 - Fabric Data Agent: Solution Walkthrough
+# 🏆 F01 - Fabric Data Agent: Solution Walkthrough
 
 ## 📖 Objective
 
@@ -228,14 +228,14 @@ behaviour, or NYC transport patterns.
 
 ### 🔑 Why This Text Matters More Than It Looks
 
-In **A02**, this becomes the **MCP tool description**. It is the *only* thing Foundry's model sees when deciding whether to call your agent.
+In **A01**, this becomes the **MCP tool description**. It is the *only* thing Foundry's model sees when deciding whether to call your agent.
 
 | Description | Result |
 |-------------|--------|
 | "Handles taxi data" | Model can't tell if "what was revenue last month?" applies → doesn't call it |
 | The version above | Model routes correctly |
 
-> 💡 **Most "my agent ignores my data" complaints are description bugs, not model failures.** If A02 misbehaves, come back and fix this — not your Foundry system prompt.
+> 💡 **Most "my agent ignores my data" complaints are description bugs, not model failures.** If A01 misbehaves, come back and fix this — not your Foundry system prompt.
 
 ### Get the MCP URL
 
@@ -250,12 +250,12 @@ description. It also offers an `mcp.json` download for clients like VS Code.
 https://api.fabric.microsoft.com/v1/mcp/workspaces/{workspaceId}/dataagents/{dataAgentId}/agent
 ```
 
-Save it. You need it in A02.
+Save it. You need it in A01.
 
 > ⚠️ **No MCP tab?** You haven't published. The endpoint doesn't exist until you do.
 
 > 💡 **Check the tool description shown here.** It's the text you just wrote at publish
-> time, and it's exactly what Foundry's model will read in A02 to decide whether to call
+> time, and it's exactly what Foundry's model will read in A01 to decide whether to call
 > your agent. If it looks thin here, fix it now.
 
 ### Draft vs Published
@@ -265,7 +265,7 @@ Publishing creates two versions:
 - **Draft** — keep tuning
 - **Published** — what colleagues and MCP clients consume
 
-Changes to the draft **don't** affect the published version until you republish. If A02 seems to use stale behaviour, that's why.
+Changes to the draft **don't** affect the published version until you republish. If A01 seems to use stale behaviour, that's why.
 
 ---
 
@@ -306,7 +306,7 @@ Tell it plainly that borough is on the fact.
 **❌ No Model Context Protocol tab**
 Publish first.
 
-**❌ A02 behaves like an older version**
+**❌ A01 behaves like an older version**
 You edited the draft without republishing.
 
 ### 📞 Support Resources
@@ -331,10 +331,10 @@ You edited the draft without republishing.
 
 ### 🎯 Next Steps
 
-Your agent works in Fabric. **A02** exposes it over MCP and wires it into a Foundry agent — where you'll meet the identity question that decides your whole governance story.
+Your agent works in Fabric. **A01** exposes it over MCP and wires it into a Foundry agent — where you'll meet the identity question that decides your whole governance story.
 
 ---
 
-## 🎯 Ready for A02 - Foundry Agent MCP?
+## 🎯 Ready for A01 - Foundry Agent MCP?
 
-👉 **[Continue to A02 - Foundry Agent MCP](../A02%20-%20Foundry%20Agent%20MCP/02-challenge.md)**
+👉 **[Continue to A01 - Foundry Agent MCP](../../03-Agent_Platform/A01%20-%20Foundry%20Agent%20MCP/01-challenge.md)**

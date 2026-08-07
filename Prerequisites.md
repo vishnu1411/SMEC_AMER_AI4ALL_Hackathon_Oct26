@@ -70,7 +70,7 @@ az --version
 - A **deployed model** — `gpt-4o-mini` is plenty for this exercise
 - Your role: **Azure AI User** or higher on the project
 
-**Verify:** Foundry portal → your project → **Overview** (note the project endpoint — you'll need it in A02) and **Models + endpoints**.
+**Verify:** Foundry portal → your project → **Overview** (note the project endpoint — you'll need it in A01) and **Models + endpoints**.
 
 ---
 
@@ -83,19 +83,19 @@ These are set by a **Fabric administrator**. If you're not one, send this list t
 | **Copilot and Azure OpenAI services** | Admin portal → Tenant settings | Data agents won't work without it |
 | **Cross-geo processing for AI** | Admin portal → Tenant settings | Required to consume the agent outside Fabric |
 | **Cross-geo storing for AI** | Admin portal → Tenant settings | Same |
-| **Service principals can use Fabric APIs** | Admin portal → Tenant settings | Only if you plan to test service-principal auth in A03 |
+| **Service principals can use Fabric APIs** | Admin portal → Tenant settings | Only if you plan to test service-principal auth in A02 |
 
-> ⚠️ **Compliance note:** when a Fabric data agent is consumed from Foundry or any external MCP client, responses **may be processed or stored outside Fabric's compliance boundary or geographic region**. The cross-geo settings above are the control. Understand the implication before enabling them in a production tenant — and in A03 you'll treat this as a governance control worth demonstrating, not a checkbox.
+> ⚠️ **Compliance note:** when a Fabric data agent is consumed from Foundry or any external MCP client, responses **may be processed or stored outside Fabric's compliance boundary or geographic region**. The cross-geo settings above are the control. Understand the implication before enabling them in a production tenant — and in A02 you'll treat this as a governance control worth demonstrating, not a checkbox.
 
 ---
 
 ## ✅ Local Environment Setup
 
-You'll only need this from **A02** onwards, but doing it early saves time.
+You'll only need this from **A01** onwards, but doing it early saves time.
 
 ```bash
 git clone https://github.com/<your-org>/SMEC_AMER_AI4ALL_Hackathon_Oct26.git
-cd "SMEC_AMER_AI4ALL_Hackathon_Oct26/02-Agent_Platform/A02 - Foundry Agent MCP"
+cd "SMEC_AMER_AI4ALL_Hackathon_Oct26/03-Agent_Platform/A01 - Foundry Agent MCP"
 
 python -m venv .venv
 # Windows
@@ -128,11 +128,11 @@ You don't need to be an expert in any of these, but you'll move faster if you're
 
 | Area | Level | Used in |
 |------|-------|---------|
-| **SQL** | Comfortable with `JOIN`, `GROUP BY` | D03, D04, A01, A03 |
+| **SQL** | Comfortable with `JOIN`, `GROUP BY` | D03, D04, F01, A02 |
 | **Python / PySpark** | Can read and modify a notebook | D02, D03, D04 |
 | **Dimensional modelling** | Aware of facts vs dimensions | D04 |
-| **Entra ID / OAuth** | Aware of tokens and scopes | A02, A03 |
-| **REST / JSON** | Comfortable reading a payload | A02 |
+| **Entra ID / OAuth** | Aware of tokens and scopes | A01, A02 |
+| **REST / JSON** | Comfortable reading a payload | A01 |
 
 New to any of them? The `solution.md` files explain the reasoning, not just the clicks.
 

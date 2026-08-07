@@ -9,7 +9,7 @@ The difference between a professional pipeline and a student one isn't the trans
 > ❌ *"We cleaned the data."*
 > ✅ *"We removed 3.1% of rows. The largest group was 104,882 zero-distance trips (1.15%), then 62,341 non-positive fares (0.68%)."*
 
-You also join the **taxi zone lookup** here — which is what turns `puLocationId = 237` into `Manhattan / Upper East Side S`, and what makes the row-level security demo in A03 possible at all.
+You also join the **taxi zone lookup** here — which is what turns `puLocationId = 237` into `Manhattan / Upper East Side S`, and what makes the row-level security demo in A02 possible at all.
 
 ### ⏱️ Estimated Time
 
@@ -92,7 +92,7 @@ Persist it as `silver_taxi_zones`.
 
 > 💡 **Build a fallback.** It's a third-party CDN. If it's unreachable your pipeline should degrade loudly — not crash, and not silently produce nulls.
 
-> 🔐 **The borough column is the hook for A03's row-level security.** "You only see trips in your borough" is only possible because you did this join here.
+> 🔐 **The borough column is the hook for A02's row-level security.** "You only see trips in your borough" is only possible because you did this join here.
 
 ### 2. Cast Types and Standardise Names
 
@@ -173,7 +173,7 @@ Write `silver_trips` as Delta, then confirm:
 
 **Reference data is a dependency.** The zone lookup comes from a third party. Persisting it as `silver_taxi_zones` means your pipeline isn't at the mercy of a CDN — and you can version it.
 
-**The borough column is a future access-control boundary.** You're building it here; A03 filters on it.
+**The borough column is a future access-control boundary.** You're building it here; A02 filters on it.
 
 ---
 

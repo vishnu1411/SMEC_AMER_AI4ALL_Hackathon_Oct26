@@ -23,7 +23,7 @@ Build the workspace and three lakehouses that every later challenge depends on �
 
 ## 1\. Verify Your Capacity
 
-**Why first:** the Fabric **data agent** item only exists on paid **F2+** capacity. On a Free Trial it silently never appears — and you won't find out until A01, five hours from now.
+**Why first:** the Fabric **data agent** item only exists on paid **F2+** capacity. On a Free Trial it silently never appears — and you won't find out until F01, five hours from now.
 
 ### Steps
 
@@ -43,7 +43,7 @@ fabric-hack-cap      F2      East US       Active
 ✅ **F2, F4, F8, F64…** or **P1+** → good
 ❌ **Trial** or **FT1** → the data agent will not appear. Stop and resolve this now.
 
-> 💡 **If you only have a trial:** you can still complete D01–D04 (the medallion pipeline works fine). A01–A03 need paid capacity. Pair up with someone who has one.
+> 💡 **If you only have a trial:** you can still complete D01–D04 (the medallion pipeline works fine). F01–A02 need paid capacity. Pair up with someone who has one.
 
 ---
 
@@ -61,7 +61,7 @@ fabric-hack-cap      F2      East US       Active
 
 **Manage access** → confirm you are **Admin** or **Member**.
 
-> ⚠️ **Contributor is not enough** to create a data agent in A01. This is a genuinely confusing one — Contributor can create lakehouses and notebooks, so everything seems fine until it isn't.
+> ⚠️ **Contributor is not enough** to create a data agent in F01. This is a genuinely confusing one — Contributor can create lakehouses and notebooks, so everything seems fine until it isn't.
 
 ### Expected Outcome
 
@@ -135,7 +135,7 @@ Microsoft's own wording:
 
 That is a **compliance decision**, not a config step. For a hack tenant with public taxi data, it's fine. In a regulated production tenant, someone signs off — and you should know who.
 
-> 🔐 In **A03** you'll present this as a governance control you can point at, alongside RLS and audit.
+> 🔐 In **A02** you'll present this as a governance control you can point at, alongside RLS and audit.
 
 ### Not an Admin?
 
@@ -145,7 +145,7 @@ Send the table above to your Fabric admin **now**. Turnaround is often days.
 
 ## 5\. Confirm the Foundry Project
 
-You don't need Foundry until **A02**, but a tenant mismatch discovered at 3 PM costs you the afternoon.
+You don't need Foundry until **A01**, but a tenant mismatch discovered at 3 PM costs you the afternoon.
 
 ### Steps
 
@@ -163,7 +163,7 @@ You don't need Foundry until **A02**, but a tenant mismatch discovered at 3 PM c
 az account show --query "{tenant:tenantId, user:user.name}" -o table
 ```
 
-The tenant ID must match the one your Fabric workspace is in. Different tenants → the MCP handshake in A02 fails with an error that reads like a network problem but isn't.
+The tenant ID must match the one your Fabric workspace is in. Different tenants → the MCP handshake in A01 fails with an error that reads like a network problem but isn't.
 
 ### Save This
 
@@ -172,7 +172,7 @@ FOUNDRY_PROJECT_ENDPOINT = https://<resource>.services.ai.azure.com/api/projects
 MODEL_DEPLOYMENT_NAME    = gpt-4o-mini
 ```
 
-You'll paste both into `.env` in A02.
+You'll paste both into `.env` in A01.
 
 ---
 

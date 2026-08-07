@@ -52,21 +52,33 @@ By the end you'll be able to trace a single number from the blob it came from, t
 
 **Focus: One continuous build — each challenge unlocks the next**
 
-| **Time** | **Activity** | **Challenge** | **Focus Area** |
-|----------|--------------|---------------|----------------|
+| **Time** | **Activity** | **Challenge** | **Track** |
+|----------|--------------|---------------|-----------|
 | **9:00 AM - 9:30 AM** | Welcome & Setup | — | Capacity, tenant settings, access |
-| **9:30 AM - 10:15 AM** | **D01 Challenge** | Fabric Configuration | Workspace & three lakehouses |
-| **10:15 AM - 11:00 AM** | **D02 Challenge** | Bronze Ingestion | Raw ingestion & lineage |
+| **9:30 AM - 10:15 AM** | **D01 Challenge** | Fabric Configuration | 1 · Data Platform |
+| **10:15 AM - 11:00 AM** | **D02 Challenge** | Bronze Ingestion | 1 · Data Platform |
 | **11:00 AM - 11:15 AM** | Break | — | ☕ |
-| **11:15 AM - 12:15 PM** | **D03 Challenge** | Silver Transformation | Cleansing & data quality |
+| **11:15 AM - 12:15 PM** | **D03 Challenge** | Silver Transformation | 1 · Data Platform |
 | **12:15 PM - 1:00 PM** | Lunch Break | — | Recharge |
-| **1:00 PM - 2:00 PM** | **D04 Challenge** | Gold Star Schema | Dimensional modelling for AI |
-| **2:00 PM - 3:00 PM** | **A01 Challenge** | Fabric Data Agent | NL-to-SQL over governed data |
+| **1:00 PM - 2:00 PM** | **D04 Challenge** | Gold Star Schema | 1 · Data Platform |
+| **2:00 PM - 3:00 PM** | **F01 Challenge** | Fabric Data Agent | **2 · Data Agent** |
 | **3:00 PM - 3:15 PM** | Break | — | ☕ |
-| **3:15 PM - 4:00 PM** | **A02 Challenge** | Foundry Agent via MCP | Agent orchestration |
-| **4:00 PM - 4:45 PM** | **A03 Challenge** | Governance & Security | RLS, tracing, audit |
+| **3:15 PM - 4:00 PM** | **A01 Challenge** | Foundry Agent via MCP | 3 · Agent Platform |
+| **4:00 PM - 4:45 PM** | **A02 Challenge** | Governance & Security | 3 · Agent Platform |
 | **4:45 PM - 5:15 PM** | Final Presentations | — | Show the two-user RLS demo |
 | **5:15 PM - 5:30 PM** | Closing & Awards | — | 🏆 Celebrate |
+
+### 🧭 The Three Tracks
+
+| Track | Challenges | Time | Produces |
+|-------|-----------|------|----------|
+| **1 · Data Platform** | D01–D04 | 3.5h | A governed dimensional model in `lh_gold` |
+| **2 · Data Agent** | F01 | 1h | A **published MCP endpoint** + a capability description |
+| **3 · Agent Platform** | A01–A02 | 1.5h | A Foundry agent, secured and audited |
+
+> 💡 Track 2 is one challenge, and that's deliberate. It's the *interface* between the
+> data platform and the agent platform: Track 1 hands it a star schema, and it hands
+> Track 3 nothing but a URL. Clean seams are the point of having layers.
 
 ---
 
@@ -102,26 +114,30 @@ SMEC_AMER_AI4ALL_Hackathon_Oct26/
 │       ├── 04-solution.md
 │       └── notebooks/03_gold_star_schema.py
 │
-├── 🗓️ TRACK 2: AGENT PLATFORM (Fabric + Foundry)
-├── 02-Agent_Platform/
+├── 🗓️ TRACK 2: DATA AGENT (the serving layer)
+├── 02-Data_Agent/
+│   ├── README.md                               # Why this is its own track
+│   │
+│   └── F01 - Fabric Data Agent/                # 🤖 NL-to-SQL over Gold
+│       ├── 01-challenge.md
+│       ├── 01-solution.md
+│       └── config/                             # Instructions & example queries
+│
+├── 🗓️ TRACK 3: AGENT PLATFORM (Microsoft Foundry)
+├── 03-Agent_Platform/
 │   ├── README.md                               # Track overview & agent architecture
 │   │
-│   ├── A01 - Fabric Data Agent/                # 🤖 NL-to-SQL over Gold
+│   ├── A01 - Foundry Agent MCP/                # 🔌 MCP wiring & orchestration
 │   │   ├── 01-challenge.md
 │   │   ├── 01-solution.md
-│   │   └── config/                             # Instructions & example queries
-│   │
-│   ├── A02 - Foundry Agent MCP/                # 🔌 MCP wiring & orchestration
-│   │   ├── 02-challenge.md
-│   │   ├── 02-solution.md
 │   │   ├── src/                                # Reusable modules
 │   │   ├── scripts/                            # probe_fabric, setup_foundry_agent
 │   │   ├── requirements.txt
 │   │   └── .env.example
 │   │
-│   └── A03 - Governance and Security/          # 🔐 RLS, tracing, audit
-│       ├── 03-challenge.md
-│       ├── 03-solution.md
+│   └── A02 - Governance and Security/          # 🔐 RLS, tracing, audit
+│       ├── 02-challenge.md
+│       ├── 02-solution.md
 │       ├── sql/                                # Row-level security policies
 │       └── scripts/                            # Audit & verification helpers
 │
@@ -193,10 +209,10 @@ cd SMEC_AMER_AI4ALL_Hackathon_Oct26
 
 ### 3️⃣ Work the Challenges in Order
 
-This is **one continuous build**. D02 needs D01's lakehouses. A01 needs D04's star schema. There are **gates** at the end of each challenge — don't move on until yours is green.
+This is **one continuous build**. D02 needs D01's lakehouses. F01 needs D04's star schema. There are **gates** at the end of each challenge — don't move on until yours is green.
 
 ```
-D01 ──▶ D02 ──▶ D03 ──▶ D04 ──▶ A01 ──▶ A02 ──▶ A03
+D01 ──▶ D02 ──▶ D03 ──▶ D04 ──▶ F01 ──▶ A01 ──▶ A02
  ⚙️      🥉      🥈      🥇      🤖      🔌      🔐
 ```
 
@@ -217,13 +233,22 @@ Each challenge ships a `solution.md`. Try the challenge first — the solutions 
 | **D03** | [Silver Transformation](01-Data_Platform/D03%20-%20Silver%20Transformation/03-challenge.md) | `silver_trips` — cleaned, deduped, borough-enriched | 95–98% retention, **counted** rejections |
 | **D04** | [Gold Star Schema](01-Data_Platform/D04%20-%20Gold%20Star%20Schema/04-challenge.md) | `fact_trip` + `dim_date`, `dim_location`, `dim_payment_type`, `dim_rate_code` | Three smoke-test queries return sensible numbers |
 
-### 🗓️ Track 2: Agent Platform
+### 🗓️ Track 2: Data Agent — the serving layer
 
 | Challenge | Title | You Build | Gate |
 |-----------|-------|-----------|------|
-| **A01** | [Fabric Data Agent](02-Agent_Platform/A01%20-%20Fabric%20Data%20Agent/01-challenge.md) | Published data agent over Gold, with instructions + example queries | 4/5 questions correct, out-of-scope refused |
-| **A02** | [Foundry Agent MCP](02-Agent_Platform/A02%20-%20Foundry%20Agent%20MCP/02-challenge.md) | MCP probe + Foundry agent with the MCP tool | Playground answers end to end |
-| **A03** | [Governance & Security](02-Agent_Platform/A03%20-%20Governance%20and%20Security/03-challenge.md) | RLS, OpenTelemetry tracing, audit log | **Two users, same question, different answers** |
+| **F01** | [Fabric Data Agent](02-Data_Agent/F01%20-%20Fabric%20Data%20Agent/01-challenge.md) | Published data agent over Gold, with instructions + example queries | 4/5 questions correct, out-of-scope refused |
+
+> 💡 **Why its own track?** It's a Fabric item, but it isn't data engineering — and it's
+> an agent, but it isn't Azure. It's the *interface* between the two: Track 1 hands it a
+> star schema, and it hands Track 3 a URL. See [the track README](02-Data_Agent/README.md).
+
+### 🗓️ Track 3: Agent Platform
+
+| Challenge | Title | You Build | Gate |
+|-----------|-------|-----------|------|
+| **A01** | [Foundry Agent MCP](03-Agent_Platform/A01%20-%20Foundry%20Agent%20MCP/01-challenge.md) | MCP probe + **the Foundry agent itself** | Playground answers end to end |
+| **A02** | [Governance & Security](03-Agent_Platform/A02%20-%20Governance%20and%20Security/02-challenge.md) | RLS, OpenTelemetry tracing, audit log | **Two users, same question, different answers** |
 
 ---
 
@@ -238,21 +263,21 @@ Focus on **D02–D04**. The interesting parts are the *decisions*, not the Spark
 
 ### 🤖 AI Engineer
 
-Focus on **A01–A02**. The counter-intuitive lessons:
+Focus on **F01–A01**. The counter-intuitive lessons:
 - The data agent's *description* is the routing decision — not your system prompt
 - Example queries (few-shot) beat prompt tuning for NL2SQL accuracy
 - MCP vs `FabricTool`: the auth models differ in a way that decides your architecture
 
 ### 🔐 Security / Platform Engineer
 
-Focus on **A03**, then re-read **D03–D04**:
+Focus on **A02**, then re-read **D03–D04**:
 - Identity passthrough (OBO) vs a shared service principal
 - Why RLS belongs at the data source, never in the prompt
 - Tracing vs audit — and why conflating them loses your evidence
 
 ### 🏛️ Architect
 
-Read **[Architecture/](Architecture/)** first, then work D01 → A03 end to end. The whole point is the seam between the data platform and the agent.
+Read **[Architecture/](Architecture/)** first, then work D01 → A02 end to end. The whole point is the seam between the data platform and the agent.
 
 ---
 
@@ -262,10 +287,10 @@ This is what separates the exercise from a demo. Three properties, each verifiab
 
 | Property | Question it answers | Where you prove it |
 |----------|--------------------|--------------------|
-| 🔒 **Security** | *Can this user see this row?* | A03 — two users, same question, different answers |
-| 🔍 **Traceability** | *What actually happened on that request?* | A03 — one question, one correlated trace |
-| 📋 **Governance** | *Who asked what, and which identity ran it?* | A03 — append-only audit log |
-| 🧬 **Lineage** | *Where did this number come from?* | D02 `_source` → D03 rejection counts → D04 schema → A03 audit |
+| 🔒 **Security** | *Can this user see this row?* | A02 — two users, same question, different answers |
+| 🔍 **Traceability** | *What actually happened on that request?* | A02 — one question, one correlated trace |
+| 📋 **Governance** | *Who asked what, and which identity ran it?* | A02 — append-only audit log |
+| 🧬 **Lineage** | *Where did this number come from?* | D02 `_source` → D03 rejection counts → D04 schema → A02 audit |
 
 > **The demo that lands:** the Manhattan analyst and the Brooklyn analyst ask the *identical* question and get *different* numbers — because Fabric filtered at the data source, not because anyone wrote an `if`. Then the audit log proves which identity ran each query.
 
@@ -305,7 +330,7 @@ the product UI evolves, and no image is copied into this repository.
 
 ### ⚠️ Preview Notice
 
-Fabric data agents, the MCP endpoint, and the Foundry MCP tool are all in **public preview**. APIs and portal UI may differ slightly from these instructions. Where behaviour has changed, the **🆘 Troubleshooting** sections and the diagnostics in `A02/scripts/probe_fabric.py` will point you at the real error.
+Fabric data agents, the MCP endpoint, and the Foundry MCP tool are all in **public preview**. APIs and portal UI may differ slightly from these instructions. Where behaviour has changed, the **🆘 Troubleshooting** sections and the diagnostics in `A01/scripts/probe_fabric.py` will point you at the real error.
 
 ---
 

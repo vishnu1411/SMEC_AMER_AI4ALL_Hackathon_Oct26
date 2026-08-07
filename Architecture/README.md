@@ -18,7 +18,7 @@ Azure Open Datasets          MICROSOFT FABRIC                         MICROSOFT 
 ┌──────────────────┐    ┌──────────────────────────────────┐    ┌─────────────────────┐
 │ NYC TLC Yellow   │    │  🥉 lh_bronze          (D02)     │    │                     │
 │ Taxi (public)    │───▶│     bronze_yellow_taxi           │    │  Foundry Agent      │
-│ 1.5B rows, 50 GB │    │     raw + lineage columns        │    │  (MCP client) (A02) │
+│ 1.5B rows, 50 GB │    │     raw + lineage columns        │    │  (MCP client) (A01) │
 └──────────────────┘    │            │                     │    │        │            │
                         │            ▼                     │    │        ▼            │
                         │  🥈 lh_silver          (D03)     │    │  Model deployment   │
@@ -30,9 +30,9 @@ Azure Open Datasets          MICROSOFT FABRIC                         MICROSOFT 
                         │     fact_trip + 4 dimensions     │               │ streamable
                         │            │                     │               │ HTTP
                         │            ▼                     │               │
-                        │  🤖 Fabric Data Agent  (A01) ────┼───────────────┘
+                        │  🤖 Fabric Data Agent  (F01) ────┼───────────────┘
                         │     published as MCP server      │
-                        │     🔐 RLS/OLS enforced HERE(A03)│
+                        │     🔐 RLS/OLS enforced HERE(A02)│
                         └──────────────────────────────────┘
                                       ▲
                                       │ Entra token (identity passthrough / OBO)
@@ -58,7 +58,7 @@ boundary.**
 
 ### 2. The tool description is the routing decision
 
-The Fabric data agent's **description** (written in A01, at publish time) becomes the
+The Fabric data agent's **description** (written in F01, at publish time) becomes the
 **MCP tool description** that Foundry's model reads to decide whether to call it.
 
 Most "my agent ignores my data" complaints are description bugs, not model failures.
@@ -82,15 +82,15 @@ where you can accidentally ship a shared-identity agent that silently voids RLS.
 | Lineage (`_source`, `_source_slice`) | Bronze | D02 |
 | Counted quality rules | Silver | D03 |
 | Deterministic dedupe | Silver | D03 |
-| Least privilege (Gold only) | Gold | D04 / A01 |
-| Refusal behaviour | Data agent instructions | A01 |
-| Identity selection (user vs SPN) | Token acquisition | A02 |
-| Human approval gate (`require_approval`) | MCP tool | A02 |
-| Prompt injection screening | Input | A02 |
-| **RLS / OLS** | **Data source** | **A03** |
-| Distributed tracing | Runtime | A03 |
-| Audit log | Runtime | A03 |
-| Sensitivity labels | Gold | A03 (Purview) |
+| Least privilege (Gold only) | Gold | D04 / F01 |
+| Refusal behaviour | Data agent instructions | F01 |
+| Identity selection (user vs SPN) | Token acquisition | A01 |
+| Human approval gate (`require_approval`) | MCP tool | A01 |
+| Prompt injection screening | Input | A01 |
+| **RLS / OLS** | **Data source** | **A02** |
+| Distributed tracing | Runtime | A02 |
+| Audit log | Runtime | A02 |
+| Sensitivity labels | Gold | A02 (Purview) |
 | Cross-geo compliance boundary | Tenant | D01 |
 
 ---
@@ -113,7 +113,7 @@ OBO/SSO exchange yourself, or the user's identity never reaches Fabric.
 Teams SSO → OBO → Fabric token. Best starting point is
 [`Thialala/ai-agents-on-azure`](https://github.com/Thialala/ai-agents-on-azure)
 (Teams + Foundry + OpenTelemetry + Bicep already wired) — swap its grounding tool for
-the MCP tool definition from A02.
+the MCP tool definition from A01.
 
 ### Deployment checklist
 

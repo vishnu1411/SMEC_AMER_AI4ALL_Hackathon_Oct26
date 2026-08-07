@@ -1,4 +1,4 @@
-# 🏆 A02 - Foundry Agent MCP: Solution Walkthrough
+# 🏆 A01 - Foundry Agent MCP: Solution Walkthrough
 
 ## 📖 Objective
 
@@ -15,7 +15,7 @@ Connect the published Fabric data agent to a Foundry agent over MCP — proving 
 ## 1\. Set Up the Local Environment
 
 ```bash
-cd "02-Agent_Platform/A02 - Foundry Agent MCP"
+cd "03-Agent_Platform/A01 - Foundry Agent MCP"
 
 python -m venv .venv
 .venv\Scripts\activate          # Windows
@@ -68,7 +68,7 @@ python scripts/probe_fabric.py
     description : Answers questions about New York City yellow taxi trips in June 2018...
 ```
 
-**Check that description.** It's your A01 text, and it's what Foundry's model uses to route. If it's thin, the probe warns you — go back to A01 and republish.
+**Check that description.** It's your F01 text, and it's what Foundry's model uses to route. If it's thin, the probe warns you — go back to F01 and republish.
 
 ### Step 3: Ask a real question
 
@@ -192,7 +192,7 @@ Choose **MCP server**, then supply:
 | Field | Value |
 |-------|-------|
 | **Server label** | `fabric_data_agent` |
-| **Server URL** | your MCP URL from A01 |
+| **Server URL** | your MCP URL from F01 |
 | **Approval** | `never` (read-only tool; see the note below) |
 | **Header** | `Authorization: Bearer <fabric-token>` |
 
@@ -253,7 +253,7 @@ agent = project_client.agents.create_agent(
 )
 ```
 
-Save the printed `AGENT_ID` — you'll reference it in A03.
+Save the printed `AGENT_ID` — you'll reference it in A02.
 
 ---
 
@@ -312,19 +312,19 @@ Rules:
 
 Without it, a helpful model hitting a 403 may try to be resourceful: rephrase the question, query a different slice, or answer from general knowledge. All three undermine the access boundary — the last one silently.
 
-Telling it the boundary is **intentional** turns a refusal from a failure into correct behaviour. This matters directly in A03, where restricted users hit exactly this path.
+Telling it the boundary is **intentional** turns a refusal from a failure into correct behaviour. This matters directly in A02, where restricted users hit exactly this path.
 
 ---
 
 ## 6\. Test in the Playground
 
-Ask the A01 questions again:
+Ask the F01 questions again:
 
 - "Which borough makes the most money?"
 - "Do card payers tip more than cash?"
 - "How many drivers do we employ?" → must still refuse
 
-**Compare against A01.** Same numbers? Good — the wiring preserved meaning. Different? Something in the chain is altering the answer, and you want to know what before A03.
+**Compare against F01.** Same numbers? Good — the wiring preserved meaning. Different? Something in the chain is altering the answer, and you want to know what before A02.
 
 ---
 
@@ -336,7 +336,7 @@ Ask the A01 questions again:
 | Connectivity | `probe_fabric.py` | 1 tool, good description |
 | Query | `probe_fabric.py -q "..."` | Real grounded number |
 | Foundry config | `setup_foundry_agent.py --print` | Valid JSON |
-| End to end | Playground | Same answers as A01 |
+| End to end | Playground | Same answers as F01 |
 | Audit | `cat audit/audit.jsonl` | One record per query |
 
 ---
@@ -361,7 +361,7 @@ az account get-access-token --resource https://api.fabric.microsoft.com
 Confirm you're in the right tenant.
 
 **❌ `403 Forbidden`**
-Authenticated, not authorised. **In A03 this is the expected, correct result** for a restricted user.
+Authenticated, not authorised. **In A02 this is the expected, correct result** for a restricted user.
 
 **❌ `ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)`**
 anyio wraps transport errors, hiding the real HTTP status. `probe_fabric.py` unwraps it — read its diagnosis rather than the raw traceback.
@@ -373,7 +373,7 @@ MCP SDK 2.x. Our shim handles it. If you copied the Learn sample verbatim, that'
 By design it uses `AzureCliCredential` and fails fast. Run `az login`. Set `ALLOW_INTERACTIVE_LOGIN=1` only if you genuinely want the prompt.
 
 **❌ The agent never calls the tool**
-The A01 **description**. Fix it there and republish — not in the Foundry prompt.
+The F01 **description**. Fix it there and republish — not in the Foundry prompt.
 
 **❌ Playground auth error after a while**
 Token expired (~1 hour). Mint a fresh one.
@@ -409,10 +409,10 @@ pip install --pre azure-ai-projects
 
 ### 🎯 Next Steps
 
-It works end to end. **A03** proves it's safe enough to hand to a real user.
+It works end to end. **A02** proves it's safe enough to hand to a real user.
 
 ---
 
-## 🎯 Ready for A03 - Governance & Security?
+## 🎯 Ready for A02 - Governance & Security?
 
-👉 **[Continue to A03 - Governance and Security](../A03%20-%20Governance%20and%20Security/03-challenge.md)**
+👉 **[Continue to A02 - Governance and Security](../A02%20-%20Governance%20and%20Security/02-challenge.md)**

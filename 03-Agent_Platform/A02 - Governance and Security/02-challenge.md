@@ -1,4 +1,4 @@
-# 🏆 A03 - Governance & Security Challenge: Proving It's Safe
+# 🏆 A02 - Governance & Security Challenge: Proving It's Safe
 
 ## 📖 Challenge Overview
 
@@ -32,7 +32,7 @@ Then show the audit log proving which identity ran each query.
 
 ### Completed Challenges
 
-- ✅ **A02** — Foundry agent answering questions over MCP
+- ✅ **A01** — Foundry agent answering questions over MCP
 
 ### Azure Requirements
 
@@ -128,7 +128,7 @@ Ask **the same question as two different users**:
 
 Have a restricted user ask about a borough they can't see.
 
-The agent should report the empty or blocked result — **not** fabricate, and not try to work around it. (That's the authorization rule you added to the Foundry instructions in A02.)
+The agent should report the empty or blocked result — **not** fabricate, and not try to work around it. (That's the authorization rule you added to the Foundry instructions in A01.)
 
 ### 5. Enable Distributed Tracing
 

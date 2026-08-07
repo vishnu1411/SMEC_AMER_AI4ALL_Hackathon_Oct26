@@ -252,7 +252,7 @@ Correct, and genuine. The source contains corrupt timestamps. That's exactly the
 
 ### 🎯 Next Steps
 
-**D03** turns your quality profile into nine documented, **counted** business rules — and joins the taxi zone lookup that makes the row-level security demo possible in A03.
+**D03** turns your quality profile into nine documented, **counted** business rules — and joins the taxi zone lookup that makes the row-level security demo possible in A02.
 
 ---
 
