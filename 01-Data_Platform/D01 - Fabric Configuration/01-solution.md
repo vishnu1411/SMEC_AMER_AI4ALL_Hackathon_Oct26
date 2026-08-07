@@ -79,6 +79,8 @@ Repeat three times:
 2. Search **Lakehouse** → select it
 3. Name it, then **Create**
 
+[![Creating a new lakehouse](https://learn.microsoft.com/fabric/data-engineering/media/create-lakehouse/new-lakehouse-menu.png)](https://learn.microsoft.com/fabric/data-engineering/create-lakehouse)
+
 | # | Name | Purpose |
 |---|------|---------|
 | 1 | `lh_bronze` | Raw ingested data, exactly as it arrived |

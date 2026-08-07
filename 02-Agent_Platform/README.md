@@ -8,12 +8,41 @@ MCP, and then prove it's safe enough to hand to a real user.
 | # | Challenge | Time | You Build |
 |---|-----------|------|-----------|
 | **A01** | [Fabric Data Agent](A01%20-%20Fabric%20Data%20Agent/01-challenge.md) | 60 min | Published NL-to-SQL agent over Gold |
-| **A02** | [Foundry Agent MCP](A02%20-%20Foundry%20Agent%20MCP/02-challenge.md) | 45 min | MCP probe + Foundry agent with the MCP tool |
+| **A02** | [Foundry Agent MCP](A02%20-%20Foundry%20Agent%20MCP/02-challenge.md) | 45 min | MCP probe + **the Foundry agent itself** |
 | **A03** | [Governance and Security](A03%20-%20Governance%20and%20Security/03-challenge.md) | 45 min | RLS, tracing, audit |
 
 **Total: ~2.5 hours**
 
 **Prerequisite:** [Track 1](../01-Data_Platform/README.md) complete — `fact_trip` and four dimensions in `lh_gold`.
+
+---
+
+## 🤖 Which Agent Gets Built Where
+
+There are **two agents** in this architecture, built in two separate challenges — and
+both are complete *before* you touch governance.
+
+```
+  A01  ────────────────▶  A02  ────────────────▶  A03
+  BUILD AGENT 1           BUILD AGENT 2           SECURE THEM
+  in Microsoft Fabric     in Microsoft Foundry    no new agents
+
+  Fabric data agent       Foundry agent
+  • lives in lh_gold      • lives in your Foundry project
+  • generates the SQL     • decides WHEN to call the tool
+  • published as an       • consumes the MCP endpoint
+    MCP server            • writes the final answer
+  • has its own model     • has your deployed model
+```
+
+| Agent | Created in | Which challenge | Solution section |
+|-------|-----------|-----------------|------------------|
+| **Fabric data agent** | Fabric workspace | **A01** | [A01 solution §1](A01%20-%20Fabric%20Data%20Agent/01-solution.md) |
+| **Foundry agent** | Foundry portal or SDK | **A02** | [A02 solution §4](A02%20-%20Foundry%20Agent%20MCP/02-solution.md) |
+
+**A03 creates no agents.** It adds row-level security, tracing and audit to what already
+exists — so the agent build is genuinely finished and testable before any security work
+begins. If A03 breaks something, you know the agent itself was working.
 
 ---
 

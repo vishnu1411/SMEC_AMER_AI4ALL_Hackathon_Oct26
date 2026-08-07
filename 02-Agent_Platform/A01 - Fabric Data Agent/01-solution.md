@@ -14,15 +14,30 @@ Build, tune, test and publish a Fabric data agent over the Gold star schema — 
 
 ## 1\. Create the Data Agent
 
-1. Workspace → **+ New item** → search **Data agent**
-2. Name it `nyc-taxi-agent` → **Create**
-3. **Add data source** → **`lh_gold`**
+### 1.1 Create the item
 
-> ❌ **No Data agent item?** Capacity below F2, Free Trial, or you're only a Contributor. See D01.
+In your workspace, select **+ New item** and search for **Data agent**.
+
+[![Create a data agent](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/create-data-agent.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+
+Give it a name — `nyc-taxi-agent` — and select **Create**.
+
+[![Name the data agent](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/name-data-agent.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+
+> ❌ **No Data agent item?** Capacity below F2, Free Trial, or you're only a
+> Contributor. See D01.
+
+### 1.2 Add the Gold lakehouse as a data source
+
+Select **Add a data source** and pick **`lh_gold`** from the OneLake explorer.
+
+[![Add a data source from the OneLake explorer](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/add-datasource-onelake-explorer.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
 
 ---
 
 ## 2\. Select Exactly Five Tables
+
+Once the source is attached, tick the tables the agent may use:
 
 | ✅ Select | ❌ Don't |
 |-----------|---------|
@@ -49,7 +64,11 @@ Selecting only Gold is an **access control**. If a prompt injection ever convinc
 
 ## 3\. AI Instructions
 
-Paste this into the **AI instructions** pane:
+Select **Data agent instructions** in the right-hand pane.
+
+[![Where to add data agent instructions](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/select-adding-instructions.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+
+Paste this in:
 
 ```
 You answer questions about New York City yellow taxi trips.
@@ -93,7 +112,15 @@ Rules:
 
 ## 4\. Example Queries — the Highest-Leverage Step
 
-**Example queries** pane → add these:
+Select **Example queries** to open the pane, then **Add or Edit Example Queries** for the `lh_gold` source.
+
+[![The example queries pane](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/data-agent-adding-examples.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+
+Each entry is a question paired with the SQL that answers it:
+
+[![Adding SQL example queries](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/data-agent-adding-examples-sql.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+
+Add these five:
 
 ```sql
 -- Q: Which borough generates the most revenue?
@@ -144,7 +171,15 @@ If your examples "aren't working", they were probably dropped. Run each in the `
 
 ## 5\. Test Systematically
 
-Ask each, and **expand the generated SQL every time**:
+Ask questions in the agent's chat pane on the right.
+
+[![Asking the data agent a question](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/ask.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+
+Crucially, expand the **steps** on each answer to see the SQL it actually generated:
+
+[![Inspecting the generated query steps](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/answer-steps.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+
+Work through these five, inspecting the SQL every time:
 
 | # | Question | Expect |
 |---|----------|--------|
@@ -178,7 +213,11 @@ Iterate on instructions and examples until the **SQL** is right.
 
 ## 6\. Publish
 
-**Publish**, then write the description:
+Select **Publish** in the top-right of the data agent.
+
+[![Publishing the data agent](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/publish-data-agent.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+
+You're asked for a **description**:
 
 ```
 Answers questions about New York City yellow taxi trips in June 2018: revenue, trip
@@ -202,6 +241,11 @@ In **A02**, this becomes the **MCP tool description**. It is the *only* thing Fo
 
 **Settings** → **Model Context Protocol** tab:
 
+[![The Model Context Protocol settings tab](https://learn.microsoft.com/fabric/data-science/media/data-agent-mcp-server/data-agent-mcp-server-published.png)](https://learn.microsoft.com/fabric/data-science/data-agent-mcp-server)
+
+This tab shows the MCP server name, the **MCP server URL**, the tool name, and the tool
+description. It also offers an `mcp.json` download for clients like VS Code.
+
 ```
 https://api.fabric.microsoft.com/v1/mcp/workspaces/{workspaceId}/dataagents/{dataAgentId}/agent
 ```
@@ -209,6 +253,10 @@ https://api.fabric.microsoft.com/v1/mcp/workspaces/{workspaceId}/dataagents/{dat
 Save it. You need it in A02.
 
 > ⚠️ **No MCP tab?** You haven't published. The endpoint doesn't exist until you do.
+
+> 💡 **Check the tool description shown here.** It's the text you just wrote at publish
+> time, and it's exactly what Foundry's model will read in A02 to decide whether to call
+> your agent. If it looks thin here, fix it now.
 
 ### Draft vs Published
 

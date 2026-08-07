@@ -276,6 +276,11 @@ This is what separates the exercise from a demo. Three properties, each verifiab
 - **[LICENSE](LICENSE)** — MIT License, applies to all code and notebooks
 - **[LICENSE_DOCS](LICENSE_DOCS)** — CC Attribution 4.0, applies to all documentation
 
+**Screenshots:** product screenshots in the `solution.md` files are served directly from
+[Microsoft Learn](https://learn.microsoft.com) and remain © Microsoft. Each one links back
+to the source article. They are referenced, not redistributed — so they stay current as
+the product UI evolves, and no image is copied into this repository.
+
 **Data attribution:** NYC TLC trip record data is provided via [Azure Open Datasets](https://learn.microsoft.com/azure/open-datasets/dataset-taxi-yellow) under the original terms from the [NYC Taxi & Limousine Commission](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). The data was not created by the TLC and the TLC makes no representations as to its accuracy.
 
 ---

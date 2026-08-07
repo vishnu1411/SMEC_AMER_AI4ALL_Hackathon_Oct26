@@ -126,24 +126,75 @@ The SDK changed in a way Learn hasn't caught up with:
 
 ---
 
-## 4\. Attach the MCP Tool in Foundry
+## 4\. Create the Agent in Microsoft Foundry
+
+> 🔑 **This is where the Foundry agent gets created.** Everything before this point
+> lives in Fabric or on your laptop. From here on you are building an *orchestrating*
+> agent in Foundry that calls your Fabric data agent as a tool.
+
+You can do this two ways. **Do the portal path first** — it makes the moving parts
+visible. The programmatic path is for repeating it.
+
+First, print the exact configuration without creating anything:
 
 ```bash
 python scripts/setup_foundry_agent.py --print
 ```
 
-This emits the tool JSON, the portal click-path, and a Toolbox `curl` — without creating anything.
+That emits the MCP tool JSON, the portal click-path, and an equivalent Toolbox `curl`.
 
-### Portal Path
+---
 
-1. Foundry portal → **Agents** → **New agent**
-2. Model: `gpt-4o-mini`
-3. Instructions: paste from below
-4. **Tools** → **Add** → **MCP server**
-   - `server_label`: `fabric_data_agent`
-   - `server_url`: your MCP URL
-   - `require_approval`: `never`
-   - Header: `Authorization: Bearer <token>`
+### 🖱️ Path A — Foundry portal (do this first)
+
+#### 4.1 Open the Agents page
+
+Go to the [Foundry portal](https://ai.azure.com/) and open your project. In the left
+navigation, under **Build and customize**, select **Agents**.
+
+[![Foundry portal Agents page](https://learn.microsoft.com/fabric/data-science/media/how-to-consume-data-agent/foundry-agents.png)](https://learn.microsoft.com/fabric/data-science/data-agent-foundry)
+
+You'll see any existing agents. Select **New agent**.
+
+> 💡 A new agent gets a generated ID and a default name. You can rename it, but note
+> that in code you reference an agent as `<agent_name>:<version>` — so pick something
+> you can live with, like `nyc-taxi-orchestrator`.
+
+#### 4.2 Set the model
+
+Choose your deployed model — `gpt-4o-mini` is plenty. This model **only orchestrates**:
+it decides whether to call the tool and writes the final wording. It does **not**
+generate the SQL — the Fabric data agent has its own model for that.
+
+#### 4.3 Add the Fabric data agent as a tool
+
+In the agent's setup panel, find **Knowledge** (or **Tools**) and select **Add**.
+
+[![Add a knowledge source](https://learn.microsoft.com/fabric/data-science/media/how-to-consume-data-agent/add-knowledge.png)](https://learn.microsoft.com/fabric/data-science/data-agent-foundry)
+
+You now choose how to connect. **Two options, and they are not equivalent:**
+
+| Option | What it is | Auth |
+|--------|-----------|------|
+| **Microsoft Fabric** (built-in) | The `FabricTool` connection | User identity **only** — SPN unsupported |
+| **MCP server** (custom) | The portable MCP endpoint | User identity **or** SPN |
+
+**This hackathon uses the MCP server option** — it's the portable one, and it's what
+`src/foundry_agent.py` generates. If you also want to see the built-in path, selecting
+**Microsoft Fabric** looks like this:
+
+[![Select Microsoft Fabric as the source](https://learn.microsoft.com/fabric/data-science/media/how-to-consume-data-agent/select-fabric.png)](https://learn.microsoft.com/fabric/data-science/data-agent-foundry)
+
+#### 4.4 Configure the MCP server
+
+Choose **MCP server**, then supply:
+
+| Field | Value |
+|-------|-------|
+| **Server label** | `fabric_data_agent` |
+| **Server URL** | your MCP URL from A01 |
+| **Approval** | `never` (read-only tool; see the note below) |
+| **Header** | `Authorization: Bearer <fabric-token>` |
 
 Mint the token with:
 
@@ -151,17 +202,88 @@ Mint the token with:
 az account get-access-token --resource https://api.fabric.microsoft.com --query accessToken -o tsv
 ```
 
-### Programmatic Path
+> 💡 If you use the built-in **Microsoft Fabric** connector instead, you supply the
+> `workspace-id` and `artifact-id` as custom keys (tick **Is Secret**) rather than a
+> URL — the connection dialog looks like this:
+>
+> [![Create a Fabric connection](https://learn.microsoft.com/fabric/data-science/media/how-to-consume-data-agent/create-connection.png)](https://learn.microsoft.com/fabric/data-science/data-agent-foundry)
+
+#### 4.5 Write the agent instructions
+
+Paste the instructions from step 5 below into the **Instructions** box. Foundry treats
+the Fabric data agent as a tool, so you can refer to it as such.
+
+[![Add instructions to the Foundry agent](https://learn.microsoft.com/fabric/data-science/media/how-to-consume-data-agent/instructions-foundry.png)](https://learn.microsoft.com/fabric/data-science/data-agent-foundry)
+
+#### 4.6 Save and open the playground
+
+Select **Try in playground**. You now have a Foundry agent whose only tool is your
+Fabric data agent.
+
+[![Foundry agent playground](https://learn.microsoft.com/azure/foundry-classic/agents/media/quickstart/agent-playground.png)](https://learn.microsoft.com/azure/foundry-classic/agents/quickstart)
+
+---
+
+### 💻 Path B — Programmatic (repeatable)
+
+Once the portal path works, create the same agent in code:
 
 ```bash
 python scripts/setup_foundry_agent.py --create --ask "which borough generates the most revenue?"
 ```
 
+What it does, in `src/foundry_agent.py`:
+
+```python
+project_client = AIProjectClient(endpoint=..., credential=DefaultAzureCredential())
+
+tool = {
+    "type": "mcp",
+    "server_label": "fabric_data_agent",
+    "server_url": settings.mcp_url,
+    "require_approval": "never",
+    "headers": {"Authorization": f"Bearer {fabric_token}"},
+}
+
+agent = project_client.agents.create_agent(
+    model=settings.model_deployment,
+    name=settings.agent_name,
+    instructions=INSTRUCTIONS,
+    tools=[tool],
+)
+```
+
+Save the printed `AGENT_ID` — you'll reference it in A03.
+
+---
+
 ### ⚠️ About That Token
 
-It **expires in about an hour** and it represents **you**. Fine for a playground demo. Before anyone else uses it, read `Architecture/identity-flow.md` — because in the playground, a static header means every user queries Fabric as whoever minted the token.
+It **expires in about an hour** and it represents **you**.
 
-That's why `run_once()` in `src/foundry_agent.py` injects the header **per run** rather than baking it into the agent definition.
+That's fine for a solo playground demo. But in the playground the MCP tool has no user
+context to pass — it sends whatever header you configured. So a static token means
+**every** playground user queries Fabric as whoever minted it, and row-level security
+silently does nothing.
+
+That's why `run_once()` in `src/foundry_agent.py` injects the header **per run** rather
+than baking it into the agent definition:
+
+```python
+kwargs["tool_resources"] = {
+    "mcp": [{"server_label": SERVER_LABEL,
+             "headers": {"Authorization": f"Bearer {fabric_token}"}}]
+}
+```
+
+Read [`Architecture/identity-flow.md`](../../Architecture/identity-flow.md) before anyone
+else uses your agent.
+
+### ⚠️ About `require_approval`
+
+We set `never` because this is a **read-only** data tool. Set it to `always` and Foundry
+pauses the run and asks a human before the tool fires — essential the moment an agent can
+*act* rather than just answer. Know the control exists.
 
 ---
 
