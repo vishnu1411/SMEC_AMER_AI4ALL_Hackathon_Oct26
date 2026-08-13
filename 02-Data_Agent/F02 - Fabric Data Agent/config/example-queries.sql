@@ -65,7 +65,7 @@ SELECT l.zone_name,
        ROUND(AVG(f.total_amount), 2) AS avg_fare
 FROM fact_trip f
 JOIN dim_location l ON f.pickup_location_key = l.location_key
-WHERE l.is_airport = true
+WHERE l.is_airport = 1
 GROUP BY l.zone_name
 ORDER BY trips DESC;
 

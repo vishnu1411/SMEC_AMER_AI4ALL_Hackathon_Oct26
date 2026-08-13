@@ -128,8 +128,9 @@ Foundry project in one action.
 - **Data egress** — nil for this build; everything stays in-region
 - **The NYC Taxi dataset** — free, public, via Azure Open Datasets
 - **Microsoft Purview** — optional in A02; DSPM for AI is separately licensed
-- **Container Apps / Teams deployment** — not part of the hackathon; see
-  [Architecture](ARCHITECTURE.md)
+- **Container Apps, App Service, or Teams deployment** — not part of the required
+  workshop estimate; scope and estimate it in
+  [From Playground to a Production App](03-Agent_Platform/A01%20-%20Foundry%20Agent%20MCP/02-optional-challenge.md)
 
 ---
 

@@ -84,6 +84,14 @@ def mcp_sdk_generation() -> str:
     return f"mcp-sdk {_MCP_MAJOR}.x"
 
 
+def _tool_input_schema(tool: Any) -> dict[str, Any]:
+    """Return a tool schema across MCP SDK 1.x and 2.x field naming."""
+    schema = getattr(tool, "input_schema", None)
+    if schema is None:
+        schema = getattr(tool, "inputSchema", None)
+    return schema or {}
+
+
 @dataclass
 class ToolInfo:
     name: str
@@ -155,7 +163,8 @@ class FabricDataAgentMCP:
             listed = await session.list_tools()
             out = []
             for t in listed.tools:
-                props = (t.inputSchema or {}).get("properties", {}) or {}
+                schema = _tool_input_schema(t)
+                props = schema.get("properties", {}) or {}
                 out.append(
                     ToolInfo(
                         name=t.name,
@@ -163,7 +172,7 @@ class FabricDataAgentMCP:
                         # Discover the argument name rather than hard-coding it, so
                         # this keeps working if Fabric renames it.
                         question_arg=next(iter(props), "question"),
-                        schema=t.inputSchema or {},
+                        schema=schema,
                     )
                 )
             return out
@@ -179,7 +188,7 @@ class FabricDataAgentMCP:
                 if not listed.tools:
                     raise RuntimeError("The MCP server advertised no tools. Is the data agent published?")
                 tool = listed.tools[0]
-                arg = next(iter((tool.inputSchema or {}).get("properties", {})), "question")
+                arg = next(iter(_tool_input_schema(tool).get("properties", {})), "question")
                 result = await session.call_tool(tool.name, {arg: question})
                 text = "\n".join(
                     b.text for b in result.content if getattr(b, "type", None) == "text" and getattr(b, "text", None)

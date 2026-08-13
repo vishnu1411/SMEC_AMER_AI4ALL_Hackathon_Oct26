@@ -128,7 +128,7 @@ at all.
 |---------|-----|
 | **Least privilege** | Select only Gold. Silver and Bronze are out of scope, so a prompt injection can't reach raw data |
 | **Refusal behaviour** | Instructions must make the agent say "I don't have that" rather than invent a number |
-| **Inherited permissions** | The agent has no data access of its own — it queries as the caller. That's what makes Track 3's RLS demo possible |
+| **Inherited permissions** | The agent has no data access of its own — Fabric authorizes the bearer token's principal. A02 proves RLS with two direct user-token calls; A01's copied Foundry credential remains one shared workshop identity. |
 
 ---
 

@@ -93,7 +93,7 @@ Create a **Data agent** item in your workspace and point it at **`lh_gold`**.
 
 > ⚠️ If you can't find the item, your capacity isn't F2+. See D01.
 
-### 2. Select Tables Carefully
+### 2. Select Exactly Five Tables
 
 Select **exactly these five**:
 
@@ -107,7 +107,7 @@ fact_trip, dim_date, dim_location, dim_payment_type, dim_rate_code
 
 > 💡 **Fewer, well-chosen tables produce better SQL than the whole schema.** Every table you add is more schema in the prompt and more chances to pick the wrong one.
 
-### 3. Write AI Instructions
+### 3. AI Instructions
 
 Instructions exist to prevent the **specific** ways this goes wrong. Yours must cover:
 
@@ -123,7 +123,7 @@ Instructions exist to prevent the **specific** ways this goes wrong. Yours must 
 
 > 💡 That cash-tips line is the kind of domain caveat that separates a trustworthy agent from a confident liar. The dataset genuinely doesn't record cash tips — so "cash customers tip 0%" is *technically true and completely misleading*.
 
-### 4. Add Example Queries
+### 4. Example Queries — the Highest-Leverage Step
 
 Add **5–10** question/SQL pairs. This is **few-shot learning** and it's the strongest lever you have.
 
@@ -149,7 +149,7 @@ Ask at least five questions and **inspect the generated SQL each time**:
 
 That last one matters most. A good agent says "I don't have that data." A bad one invents a number.
 
-### 6. Publish With a Real Description
+### 6. Publish
 
 Publish, and write the **description** carefully.
 
@@ -166,7 +166,10 @@ Then copy the **MCP server URL** from **Settings → Model Context Protocol**.
 
 ## 🔐 Security & Governance Considerations
 
-**The agent inherits the caller's permissions.** It does not have its own data access. Whoever queries it sees only what they could see in Fabric directly — which is why A02's RLS demo works at all.
+**The agent uses the MCP token principal's permissions.** It does not have a separate
+data identity. Fabric authorizes the user or service principal represented by the
+bearer token on that request. A02 demonstrates this directly with two user tokens;
+A01's key-based Foundry connection always reuses its one stored workshop token.
 
 **Least privilege by table selection.** Selecting only Gold means a prompt injection can't reach raw Bronze data. Table selection *is* an access control.
 

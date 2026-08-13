@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import re
 from dataclasses import dataclass, field
 
 # Minimal .env loader so we stay dependency-light and don't need python-dotenv.
@@ -21,6 +22,7 @@ if _ENV.exists():
         os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
 
 FABRIC_SCOPE = "https://api.fabric.microsoft.com/.default"
+CONNECTION_NAME_PATTERN = re.compile(r"^[A-Za-z0-9.-]{1,64}$")
 
 
 class ConfigError(RuntimeError):
@@ -39,6 +41,9 @@ class Settings:
     project_endpoint: str = field(default_factory=lambda: os.getenv("FOUNDRY_PROJECT_ENDPOINT", ""))
     model_deployment: str = field(default_factory=lambda: os.getenv("MODEL_DEPLOYMENT_NAME", "gpt-4o-mini"))
     agent_name: str = field(default_factory=lambda: os.getenv("AGENT_NAME", "fabric-insights-agent"))
+    mcp_connection_name: str = field(
+        default_factory=lambda: os.getenv("FOUNDRY_MCP_CONNECTION_NAME", "fabric-agent-mcp-client")
+    )
 
     # --- auth --------------------------------------------------------------
     # "user" = delegated identity (per-user RLS honoured). "spn" = service principal.
@@ -89,6 +94,11 @@ class Settings:
                 "FOUNDRY_PROJECT_ENDPOINT is required. Find it on the Overview page of your Foundry project, "
                 "e.g. https://<resource>.services.ai.azure.com/api/projects/<project>"
             )
+        if not CONNECTION_NAME_PATTERN.fullmatch(self.mcp_connection_name):
+            raise ConfigError(
+                "FOUNDRY_MCP_CONNECTION_NAME must be 1-64 characters and contain only letters, numbers, "
+                "dashes, or dots."
+            )
 
     def describe(self) -> str:
         url = self.mcp_url_override or (
@@ -102,6 +112,7 @@ class Settings:
                 + ("  (delegated - per-user RLS applies)" if self.auth_mode == "user" else "  (service principal - SHARED identity)"),
                 f"  foundry project: {self.project_endpoint or '(not set)'}",
                 f"  model          : {self.model_deployment}",
+                f"  mcp connection : {self.mcp_connection_name}",
                 f"  approval policy: {self.require_approval}",
                 f"  tracing        : {'Application Insights' if self.appinsights_conn else 'console only'}",
             ]

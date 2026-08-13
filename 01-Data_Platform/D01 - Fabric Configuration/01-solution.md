@@ -79,7 +79,11 @@ Repeat three times:
 2. Search **Lakehouse** → select it
 3. Name it, then **Create**
 
+
 [![Creating a new lakehouse](https://learn.microsoft.com/fabric/data-engineering/media/create-lakehouse/new-lakehouse-menu.png)](https://learn.microsoft.com/fabric/data-engineering/create-lakehouse)
+
+![Create the Bronze lakehouse with schemas enabled](reference-pictures/lakehouse-creation-example.png)
+
 
 | # | Name | Purpose |
 |---|------|---------|
@@ -87,7 +91,10 @@ Repeat three times:
 | 2 | `lh_silver` | Cleaned, conformed, deduplicated |
 | 3 | `lh_gold` | Dimensional model — what the agent reads |
 
-> ⚠️ **Exact names matter.** The D02–D04 notebooks reference `lh_bronze.bronze_yellow_taxi` and `lh_silver.silver_trips`. Rename and you're editing three notebooks.
+> ⚠️ **Exact names matter.** With lakehouse schemas enabled, the D02-D04 notebooks
+> use the default `dbo` schema and reference cross-lakehouse tables as
+> `lh_bronze.dbo.bronze_yellow_taxi` and `lh_silver.dbo.silver_trips`. Rename a
+> lakehouse, schema, or table and you must update the downstream notebooks.
 
 ### Expected Outcome
 
@@ -119,13 +126,53 @@ Microsoft recommends going further — a separate **workspace** per layer — fo
 
 ## 4\. Verify the Tenant Settings
 
-**Admin portal → Tenant settings**, then search for each:
+Open **Admin portal → Tenant settings** and search for **Copilot and Azure**. The six
+controls shown in the current portal do not all need to be enabled:
 
-| Setting | State | Why |
-|---------|-------|-----|
-| **Copilot and Azure OpenAI services** | ✅ Enabled | Data agents don't function without it |
-| **Cross-geo processing for AI** | ✅ Enabled | Needed to consume the agent outside Fabric |
-| **Cross-geo storing for AI** | ✅ Enabled | Same |
+| # | Current portal setting | Set to | Why |
+| ---: | --- | ---: | --- |
+| 1 | **Users can use Copilot and other features powered by Azure OpenAI** | **Enabled** | Required for Fabric data agents |
+| 2 | **Users can access a standalone, cross-item Power BI Copilot experience (preview)** | Disabled | Not used in this workshop |
+| 3 | **Data sent to Azure OpenAI can be processed outside your capacity's geographic region, compliance boundary, or national cloud instance** | Conditional | Required only when the capacity is outside the EU Data Boundary and US, or policy requires it |
+| 4 | **Capacities can be designated as Fabric Copilot capacities** | **Enabled** | Allows a capacity admin to configure Copilot and data-agent usage |
+| 5 | **Data sent to Azure OpenAI can be stored outside your capacity's geographic region, compliance boundary, or national cloud instance** | Conditional | Required only for applicable capacity regions and experiences that store data |
+| 6 | **Only show approved items in the standalone Copilot in Power BI experience (preview)** | Disabled | Applies only to setting 2, which this workshop does not use |
+
+> ✅ **For the F4 capacity in Sweden Central:** enable **1 and 4**. Leave **2, 3, 5,
+> and 6 disabled**. Sweden Central is inside the EU Data Boundary, so settings 3 and 5
+> are not required for this workshop.
+
+Official Microsoft Learn UI references:
+
+- [Enable Copilot and Azure OpenAI features screenshot](https://learn.microsoft.com/fabric/data-science/media/data-agent-tenant-settings/enable-copilot.png)
+- [Outside-region processing screenshot](https://learn.microsoft.com/fabric/data-science/media/data-agent-tenant-settings/fabric-copilot-data-processed.png)
+- [Outside-region storage screenshot](https://learn.microsoft.com/fabric/data-science/media/data-agent-tenant-settings/fabric-copilot-storage-tenant-setting.png)
+
+![Fabric Copilot and Azure OpenAI tenant settings](reference-pictures/fabric-tenant-settings.png)
+
+### Verify the F4 Capacity-Level Settings
+
+Enabling setting 4 authorises capacity admins to designate a capacity; it does not by
+itself complete the capacity-level assignment.
+
+1. Open **Admin portal → Capacity settings → Fabric Capacity**.
+2. Select the F4 capacity.
+3. Open the **Delegated tenant settings** tab.
+4. Expand **Users can use Copilot and other features powered by Azure OpenAI**.
+5. Confirm it says **Enabled for all users in capacity**, or that the required security
+   group is included. If it already inherits the enabled tenant setting, leave
+   **Override tenant admin selection** unchecked.
+6. Return to the **Details** tab and expand **Copilot capacity**.
+7. Designate the capacity for Copilot usage.
+8. Add the participant, or a security group containing the participant, as a Fabric
+   Copilot capacity user, then apply the change.
+
+> The **Delegated tenant settings** screen confirms that setting 1 applies to this
+> capacity. The separate **Details → Copilot capacity** section confirms the capacity
+> designation authorised by setting 4. Check both; they are not the same control.
+
+Microsoft Learn notes that tenant-setting changes can take up to **one hour** to take
+effect.
 
 ### ⚠️ Read This Before You Toggle
 
@@ -133,13 +180,34 @@ Microsoft's own wording:
 
 > *When you configure Fabric data agents to be consumed in Microsoft Foundry Service, responses returned by Fabric data agents may be sent outside of Fabric's compliance boundary or geographic region.*
 
-That is a **compliance decision**, not a config step. For a hack tenant with public taxi data, it's fine. In a regulated production tenant, someone signs off — and you should know who.
+That is a **compliance decision**, not a config step. Do not enable outside-region
+processing or storage merely to make every switch green. For a capacity outside the EU
+Data Boundary and US, or where the intended integration requires those controls, obtain
+the appropriate approval before enabling them. In a regulated production tenant,
+someone signs off — and you should know who.
 
 > 🔐 In **A02** you'll present this as a governance control you can point at, alongside RLS and audit.
 
 ### Not an Admin?
 
-Send the table above to your Fabric admin **now**. Turnaround is often days.
+Workspace **Admin**, workspace **Member**, and capacity **Admin** do not provide access
+to tenant-wide settings. If the Admin portal shows **Capacity settings** but not
+**Tenant settings**, you are probably a capacity Admin rather than a tenant
+administrator.
+
+You need one of these Microsoft Entra roles:
+
+- **Fabric Administrator** (formerly Power BI Service Administrator)
+- **Global Administrator**
+
+Send the table above to someone with one of those roles, or ask your tenant
+administrator to assign **Fabric Administrator** to you. If your organisation uses
+Privileged Identity Management (PIM), activate the role before opening Fabric. After
+assignment or activation, sign out of Fabric, close existing Fabric tabs, wait a few
+minutes for propagation, and sign in again with the same tenant account.
+
+> 💡 Your paid F2+ capacity can be active and correctly configured while **Tenant
+> settings** remains hidden. The missing menu is a role issue, not a capacity SKU issue.
 
 ---
 
@@ -186,7 +254,7 @@ Run through this before moving on:
 | Workspace | Workspaces list | Exists, on Fabric capacity |
 | My role | Workspace → Manage access | Admin or Member |
 | Lakehouses | Workspace contents | `lh_bronze`, `lh_silver`, `lh_gold` |
-| Tenant settings | Admin portal → Tenant settings | Copilot/AI + cross-geo enabled |
+| Tenant settings | Admin portal → Tenant settings | Required Copilot/AI settings enabled; cross-geo settings match the capacity region and policy |
 | Foundry | ai.azure.com → Overview | Same tenant, model deployed |
 | Fabric token | `az account get-access-token --resource https://api.fabric.microsoft.com` | Returns a token |
 

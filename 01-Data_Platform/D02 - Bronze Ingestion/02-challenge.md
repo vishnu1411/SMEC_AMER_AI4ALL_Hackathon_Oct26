@@ -34,6 +34,8 @@ By the end of this challenge you will be able to:
 
 - Fabric workspace on F2+ capacity
 - `lh_bronze` lakehouse
+- No separate Azure Storage account is required. The source is a public,
+  Microsoft-managed storage account, and the destination is Fabric OneLake.
 
 ### Knowledge Prerequisites
 
@@ -76,21 +78,31 @@ By the end of this challenge you will be able to:
 
 ## 🚀 Challenge Steps
 
-### 1. Create the Ingestion Notebook
+### 1. Create and Attach the Notebook
 
 Create a Fabric notebook and attach it to **`lh_bronze`**.
 
 > ⚠️ **Attachment matters.** `saveAsTable("x")` writes to the *default* lakehouse. Attach the wrong one and your table lands in the wrong layer — and you won't notice until D03 can't find it.
 
-### 2. Read From the Public Dataset
+### 2. Read With Partition Pruning
 
-Source (no credentials required):
+The notebook reads directly from the public NYC TLC dataset in Microsoft's
+`azureopendatastorage` Azure Blob Storage account. You do **not** download the files,
+copy them into your own storage account, or create a connection with credentials.
+
+**Source storage:**
 
 ```
 wasbs://nyctlc@azureopendatastorage.blob.core.windows.net/yellow
 ```
 
 The data is partitioned by `puYear` and `puMonth`.
+
+**Destination storage:** the default attached `lh_bronze` lakehouse in Fabric
+OneLake. In Step 4, `saveAsTable("bronze_yellow_taxi")` materialises the selected rows
+as a managed Delta table in that lakehouse. The data therefore flows directly from
+the public Blob container to OneLake; there is no intermediate participant-owned
+storage account.
 
 **The critical step:** filter on those partition columns **in the read**, so Spark only opens the folders you need. Without pruning you will pull 50 GB and stall the capacity.
 
@@ -143,6 +155,7 @@ Before touching anything, **count the problems**:
 | Technology | Purpose |
 |------------|---------|
 | **Azure Open Datasets** | Public NYC TLC taxi data, no credentials |
+| **Fabric OneLake** | Managed destination storage behind `lh_bronze` |
 | **Apache Spark (Fabric)** | Distributed read and write |
 | **Delta Lake** | ACID table format, time travel, schema enforcement |
 | **Parquet** | Source columnar format |
@@ -172,6 +185,16 @@ A `bronze_yellow_taxi` Delta table in `lh_bronze` containing ~9M raw rows plus t
 ## 🆘 Troubleshooting
 
 ### Common Issues & Solutions
+
+**❌ `InvalidHttpRequest [TooManyRequestsForCapacity]` / HTTP 430**
+This is capacity contention, not a Python error. Stop unused or stalled Spark sessions
+you own in the **Monitoring hub**, then check **Workspace settings → Data
+Engineering/Science → Spark settings → Jobs** for running and queued jobs. Coordinate
+with other participants, wait for capacity to become available, and retry. If the
+error persists, ask the capacity admin to review capacity utilization, Autoscale
+Billing for Spark, or a larger SKU. Reducing the data slice does not help when the job
+is rejected before it starts. See [Troubleshoot Fabric permission and capacity
+errors](https://learn.microsoft.com/fabric/data-engineering/troubleshoot-permissions-capacity).
 
 **❌ The notebook runs for 20+ minutes / the session dies**
 Partition pruning isn't working. The filter must be applied so Spark can prune folders — check you're filtering on `puYear`/`puMonth`, and that you haven't accidentally forced a full scan first (e.g. by calling `.count()` on the unfiltered frame).

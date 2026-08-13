@@ -6,7 +6,7 @@ Build a dimensional star schema optimised for an **AI consumer** — and underst
 
 ### ⏱️ Estimated Time
 
-**60 minutes**
+60 minutes
 
 ---
 
@@ -23,7 +23,69 @@ Build a dimensional star schema optimised for an **AI consumer** — and underst
 
 Full notebook: [`notebooks/03_gold_star_schema.py`](notebooks/03_gold_star_schema.py)
 
-## 1\. The Decision That Drives Everything
+> **This entire walkthrough builds the Gold layer.** It reads the curated Silver
+> tables, creates four reusable dimensions and one full-grain fact table, optionally
+> creates a dashboard aggregate, and validates the model with the same questions the
+> Fabric data agent will answer later.
+
+## 1\. Prepare the Gold Build
+
+### Why the Attachments Matter
+
+The notebook must read from Silver without writing back into it. Making `lh_gold` the
+default directs every unqualified `saveAsTable(...)` call to Gold, while the attached
+`lh_silver` lakehouse remains the read source.
+
+### Steps
+
+1. In the Fabric workspace, select **+ New item → Notebook**.
+2. Rename the notebook `03_gold_star_schema`.
+3. In **Explorer**, select **Add data items → From OneLake catalog**.
+4. Select the **lakehouse** item `lh_gold`, select **Connect**, and make it the
+    **default** lakehouse.
+5. Repeat **Add data items → From OneLake catalog** and attach `lh_silver` as the
+    second lakehouse. Keep `lh_gold` as default.
+6. Open [`notebooks/03_gold_star_schema.py`](notebooks/03_gold_star_schema.py) and copy
+    the complete code into a PySpark cell in the Fabric notebook.
+7. Confirm the source constants include the `dbo` schema:
+
+    ```python
+    SILVER_TABLE = "lh_silver.dbo.silver_trips"
+    ZONES_TABLE = "lh_silver.dbo.silver_taxi_zones"
+    ```
+
+8. Select **Run all**. The sections below explain what each stage of that run builds
+    and why. On a small capacity, the full-grain fact write can take several minutes.
+
+![Completed Gold notebook run showing the attached Silver and Gold lakehouses, generated Gold tables, row counts, and revenue smoke test](reference-pictures/nb_post_run_ss.png)
+
+
+*Completed Gold build: `lh_gold` is the default lakehouse, `lh_silver` is the read
+source, and the full-grain `fact_trip` row count matches `silver_trips`.*
+
+### Setup Checkpoint
+
+Before continuing, the notebook Explorer should show:
+
+```text
+Data items
+├── lh_gold      default; all Gold tables are written here
+└── lh_silver    read source for silver_trips and silver_taxi_zones
+```
+
+The first output should report a nonzero Silver row count. If either source table is
+not found, expand **lh_silver → Tables → dbo** and confirm both tables exist before
+rerunning D04.
+
+---
+
+## 2\. Decide Which Layer the Agent Reads
+
+### Why Full-Grain Gold Matters
+
+The data agent generates SQL from the schema it can see. Choosing full-grain Gold
+preserves question flexibility while giving the agent business-friendly names and
+explicit relationships.
 
 A Fabric data agent turns natural language into SQL using your **table and column names** as its primary signal. The schema *is* the prompt.
 
@@ -61,7 +123,13 @@ Business vocabulary **and** every row still present. Any question is expressible
 
 ---
 
-## 2\. Build `dim_date`
+## 3\. Build `dim_date`
+
+### Why a Date Dimension Matters
+
+The date dimension gives every consumer one tested definition for year, quarter,
+month, weekday, and weekend. It prevents the agent from inventing engine-specific date
+expressions and provides numeric sort columns for correctly ordered results.
 
 ```python
 dim_date = (
@@ -73,7 +141,13 @@ dim_date = (
     .withColumn("day_of_week_number", F.dayofweek("date"))
     .withColumn("is_weekend", F.dayofweek("date").isin([1, 7]))
 )
+
+dim_date.write.mode("overwrite").option("overwriteSchema", "true") \
+    .format("delta").saveAsTable("dim_date")
 ```
+
+**Checkpoint:** `lh_gold → Tables → dbo → dim_date` exists and contains one row per
+distinct pickup date. For the one-month workshop slice, expect roughly 30 rows.
 
 ### 💡 Why Not Just Let the Agent Call `DAYOFWEEK()`?
 
@@ -98,7 +172,13 @@ We derive `dim_date` from dates *actually present* rather than a fixed calendar 
 
 ---
 
-## 3\. The Other Dimensions
+## 4\. Build the Other Dimensions
+
+### Why Dimensions Matter
+
+Dimensions turn repeated codes and IDs into governed business vocabulary. They also
+centralize useful flags such as `is_airport` and `is_electronic`, so later SQL uses an
+exact boolean instead of guessing from text.
 
 ```python
 dim_location = (
@@ -112,7 +192,22 @@ dim_location = (
     .withColumn("is_airport", F.col("service_zone").isin(["Airports", "EWR"]))
     .dropDuplicates(["location_key"])
 )
+
+dim_location.write.mode("overwrite").option("overwriteSchema", "true") \
+    .format("delta").saveAsTable("dim_location")
 ```
+
+The same notebook stage creates:
+
+| Table | Source | Expected shape | Purpose |
+| --- | --- | --- | --- |
+| `dim_location` | `silver_taxi_zones` | About 265 rows | Borough, zone, service zone, airport flag |
+| `dim_payment_type` | Distinct values in `silver_trips` | About 6 rows | Payment labels and electronic-payment flag |
+| `dim_rate_code` | Distinct values in `silver_trips` | About 6 rows | Human-readable taxi rate categories |
+
+**Checkpoint:** all three tables appear under **lh_gold → Tables → dbo**, and their
+row counts are small. A dimension with millions of rows indicates the `distinct()` or
+deduplication logic was not applied.
 
 ### 💡 Derived Flags Are Free Accuracy
 
@@ -132,7 +227,13 @@ Same for `is_weekend` and `is_electronic`. **Anywhere you can replace a fuzzy pr
 
 ---
 
-## 4\. Build `fact_trip` at Full Grain
+## 5\. Build `fact_trip`
+
+### Why the Fact Grain Matters
+
+The fact table is the analytical center of the Gold model. Keeping one row per trip
+means the agent can answer new questions that were not anticipated during the build;
+joining dimensions supplies stable keys without discarding unmatched Silver rows.
 
 ```python
 fact_trip = (
@@ -154,13 +255,25 @@ fact_trip = (
         # ... see notebook for the full list
     )
 )
+
+fact_trip.write.mode("overwrite").option("overwriteSchema", "true") \
+    .format("delta").saveAsTable("fact_trip")
 ```
 
 > ⚠️ **All dimension joins are `left`.** An inner join silently drops fact rows whose dimension value is missing — and you'd discover it as "revenue is 4% lower than Silver" much later.
 
+**Checkpoint:** `fact_trip` appears under **lh_gold → Tables → dbo** and its row count
+matches `silver_trips`. Dimension joins should add columns, not add or remove trips.
+
 ---
 
-## 5\. The Deliberate Denormalisation
+## 6\. Make One Deliberate Deviation
+
+### Why Selected Denormalisation Helps
+
+`pickup_borough`, `pickup_zone`, `dropoff_borough`, and `dropoff_zone` make common
+questions and row-level security simpler for the agent. This deliberately trades a
+small amount of repeated text for fewer generated joins and higher NL2SQL accuracy.
 
 `fact_trip` carries `pickup_borough` and `pickup_zone` **as well as** `pickup_location_key`.
 
@@ -195,7 +308,13 @@ We keep `dim_location` too, for questions that need `is_airport` or `service_zon
 
 ---
 
-## 6\. Aggregates — Build Them, Don't Give Them to the Agent
+## 7\. Build Aggregates — For Dashboards Only
+
+### Why the Aggregate Stays Separate
+
+An aggregate can make fixed dashboard visuals faster, but it cannot answer questions
+outside its predefined grain. Build it for Power BI if needed, but exclude it from the
+Fabric data agent so the agent always answers from full-grain facts.
 
 ```python
 agg_daily = (
@@ -204,13 +323,22 @@ agg_daily = (
         F.round(F.sum("total_amount"), 2).alias("total_revenue"),
     )
 )
+
+agg_daily.write.mode("overwrite").option("overwriteSchema", "true") \
+    .format("delta").saveAsTable("agg_daily_borough")
 ```
 
 Useful for Power BI. **Keep it out of the agent's table list in F02.** Given both, the agent may answer from the summary when the user asked something the summary can't express — and the answer will look confident and be wrong.
 
 ---
 
-## 7\. Validate With Real Questions
+## 8\. Validate With Real Questions
+
+### Why Validation Matters
+
+A successful notebook run proves that Spark completed, not that the dimensional model
+is correct. These smoke tests verify row retention, joins, business labels, measures,
+and date ordering before an AI-generated query depends on them.
 
 ```python
 display(spark.sql("""
@@ -222,7 +350,7 @@ display(spark.sql("""
 ```
 
 | pickup_borough | trips | revenue | avg_tip_pct |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Manhattan | 7,821,044 | 118,240,552.31 | 14.82 |
 | Queens | 812,336 | 34,824,109.88 | 12.44 |
 | Brooklyn | 241,908 | 5,421,776.02 | 11.90 |
@@ -241,6 +369,21 @@ These are the **exact questions you'll ask the agent in F02**. If the SQL is wro
 
 **Validate the model first. Then blame the model.**
 
+### Completion Checkpoint
+
+After **Run all** completes, `lh_gold → Tables → dbo` should contain:
+
+| Table | Expected result |
+| --- | --- |
+| `fact_trip` | Approximately the same row count as `silver_trips` |
+| `dim_date` | One row per distinct pickup date |
+| `dim_location` | About 265 taxi zones |
+| `dim_payment_type` | One row per decoded payment type |
+| `dim_rate_code` | One row per decoded rate code |
+| `agg_daily_borough` | Optional dashboard-only summary |
+
+Only the fact and four dimensions belong in the data agent's table selection in F02.
+
 ---
 
 ## ✅ Verification
@@ -250,7 +393,7 @@ for t in ["fact_trip", "dim_date", "dim_location", "dim_payment_type", "dim_rate
     print(f"  {t:<20} {spark.table(t).count():>10,} rows")
 ```
 
-```
+```text
   fact_trip             8,946,772 rows
   dim_date                     30 rows
   dim_location                265 rows

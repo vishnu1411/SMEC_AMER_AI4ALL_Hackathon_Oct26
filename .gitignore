@@ -5,3 +5,4 @@ __pycache__/
 audit/
 rls-evidence.json
 *.bak
+.copilot-azure/

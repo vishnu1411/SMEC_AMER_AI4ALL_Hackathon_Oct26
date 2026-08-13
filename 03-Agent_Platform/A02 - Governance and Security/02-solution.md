@@ -2,7 +2,9 @@
 
 ## 📖 Objective
 
-Prove the agent is safe: row-level security enforced at the data source, identity passthrough demonstrated with two users, tracing and audit separated and working.
+Prove the Fabric data boundary: row-level security enforced at the data source, direct
+MCP calls demonstrated with two users, the A01 Foundry identity limitation documented,
+and tracing and audit separated and working.
 
 ### ⏱️ Estimated Time
 
@@ -52,7 +54,9 @@ Without `IS_ROLEMEMBER('CityWideLeadership')`, nobody can see the whole picture 
 
 ### 💡 Why This Works With the Agent at All
 
-The agent doesn't implement any of this. It generates SQL and executes it **as the calling user**. The RLS predicate applies at execution time, in the engine.
+The data agent doesn't implement any of this. It generates SQL and Fabric executes it
+as the principal represented by the MCP bearer token. The RLS predicate applies at
+execution time, in the engine.
 
 That's the property that makes the whole architecture defensible: **the agent cannot bypass a control it doesn't participate in.**
 
@@ -85,13 +89,22 @@ This is the same principle as `probe_fabric.py` in A01: **isolate the failure su
 
 ---
 
-## 3\. Demonstrate Through the Agent
+## 3\. Demonstrate Through the Direct MCP Client
 
-Sign in as each user and ask the **identical** question:
+From the A01 folder, sign in as the first mapped user and run:
 
+```bash
+python "../A02 - Governance and Security/scripts/verify_rls.py" --reset
 ```
-"How many trips were there, and what was the total revenue?"
+
+Sign in as the second mapped user, then run the same command without `--reset`:
+
+```bash
+python "../A02 - Governance and Security/scripts/verify_rls.py"
 ```
+
+The script asks the identical question through the published Fabric data agent MCP
+endpoint and records the token principal with the answer.
 
 **Manhattan analyst:**
 > There were 7,821,044 trips with total revenue of $118,240,552.31 in June 2018.
@@ -107,7 +120,7 @@ No `if` statement. No filtering logic in the application. No prompt engineering.
 
 > 💡 **Why this is worth 30 seconds of a security review:** most agent demos use a shared service principal and return every row to everyone. The answers look right, so nobody notices. Showing the opposite — provably — is the single most convincing thing you can do.
 
-### Verify the Identity Actually Passed
+### Verify Each Direct Identity
 
 ```bash
 python scripts/probe_fabric.py --whoami
@@ -118,13 +131,33 @@ Fabric will see: user:brooklyn.analyst@contoso.com
 + delegated identity. Fabric RLS/OLS applies as this user.
 ```
 
-If it says `spn:`, **RLS did nothing** and both users saw identical data. That's the failure mode to check for.
+If it says `spn:`, the direct client is using one application identity rather than the
+signed-in user. Set `AUTH_MODE=user`, sign in as the intended mapped user, and retry.
+
+> ⚠️ This proves the Fabric MCP endpoint and RLS behavior directly. It does not prove
+> per-user passthrough through the A01 Foundry key-based connection.
 
 ---
 
-## 4\. Test the Refusal Path
+## 4\. Verify the Foundry Identity Boundary
 
-As the Brooklyn analyst:
+The A01 prompt agent references `fabric-agent-mcp-client`, a key-based project
+connection containing the token copied during setup. Agent Service retrieves that
+stored value and sends it on every MCP request. `run_once()` does not replace it.
+
+Record the principal from `probe_fabric.py --whoami` when minting that token. That is
+the principal Fabric sees for every playground user until the connection credential is
+changed or expires.
+
+This is acceptable for a single-participant workshop. It is not per-user identity
+passthrough. For a shared production application, choose either a managed workload
+identity with an intentionally shared data view or delegated OBO/supported passthrough
+that preserves each user's Fabric authorization. Design that flow in
+[From Playground to a Production App](../A01%20-%20Foundry%20Agent%20MCP/02-optional-challenge.md).
+
+### Test the Refusal Path
+
+If the copied token belongs to the Brooklyn analyst, ask:
 
 ```
 "What was the revenue in Manhattan?"
@@ -139,7 +172,10 @@ This is why the A01 Foundry instructions include:
 
 > *"If the tool returns an authorization error, tell the user plainly... Do NOT attempt to work around it... The access boundary is intentional."*
 
-Without that line a helpful model will try to be resourceful — rephrase, re-query, or answer from general knowledge. All three undermine the boundary; the last does it silently.
+Without that line a helpful model may try to be resourceful — rephrase, re-query, or
+answer from general knowledge. All three undermine the boundary; the last does it
+silently. This tests refusal for the **stored token owner**, not for whichever user has
+opened the playground.
 
 ---
 
@@ -252,8 +288,10 @@ Pick one number and walk it back:
 
 - [ ] RLS policy exists and is `STATE = ON`
 - [ ] `EXECUTE AS` shows different counts per user
-- [ ] Two users through the agent → different answers (screenshotted)
-- [ ] Restricted question reported, not fabricated
+- [ ] Two direct MCP users → different answers (screenshotted)
+- [ ] Foundry's stored MCP principal documented
+- [ ] Key-based connection limitation explained accurately
+- [ ] Restricted token owner's question reported, not fabricated
 - [ ] One correlated trace per question, with principal on spans
 - [ ] Audit records the acting Fabric identity
 - [ ] `audit_summary.py` runs clean
@@ -266,7 +304,10 @@ Pick one number and walk it back:
 ### Common Issues & Solutions
 
 **❌ RLS works in SQL, not through the agent**
-Run `probe_fabric.py --whoami`. `spn:` means shared identity — per-user RLS cannot apply. This is the single most important check in the challenge.
+First isolate the paths. Run `verify_rls.py` as each mapped user to prove the direct MCP
+boundary. The A01 key-based Foundry connection reuses one stored token by design, so
+changing playground users does not change the Fabric principal. Per-user behavior in a
+shared application requires delegated OBO or supported identity passthrough.
 
 **❌ `USER_NAME()` isn't the UPN**
 Inspect what you actually get, then map against it:
@@ -333,4 +374,5 @@ Azure Open Data → Bronze → Silver → Gold → Data Agent → MCP → Foundr
                            rules    names    to guess  standard   + audited
 ```
 
-**Go show someone the two-user demo.** 🚀
+**Go show someone the direct two-user RLS proof — and explain the Foundry connection
+boundary without hand-waving.** 🚀

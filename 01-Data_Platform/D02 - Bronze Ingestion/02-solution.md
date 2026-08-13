@@ -27,8 +27,16 @@ Land ~9M rows of raw NYC taxi data in `lh_bronze` with full lineage — and deli
 
 1. Workspace → **+ New item** → **Notebook**
 2. Rename it `01_bronze_ingest`
-3. In the **Explorer** pane (left) → **Add** → **Lakehouse** → **Existing** → `lh_bronze`
-4. Confirm `lh_bronze` shows as the **default** (it will be pinned/bold)
+3. In the **Explorer** pane, select **Add data items → From OneLake catalog**.
+4. In the OneLake catalog, select the **lakehouse** entry named `lh_bronze`, then
+    select **Connect**. If duplicate names appear, use the item-type icon and
+    **Location** column to choose the lakehouse in your workshop workspace.
+5. Confirm `lh_bronze` appears under **Data items** as the default lakehouse (it will
+    be pinned/bold).
+
+![Open Add data items and select From OneLake catalog](reference-pictures/bronze-notebook-add-data-items.png)
+
+![Select the Bronze lakehouse in the OneLake catalog](reference-pictures/onelake-catalog-select-bronze.png)
 
 ### ⚠️ Why Attachment Matters
 
@@ -37,6 +45,24 @@ Land ~9M rows of raw NYC taxi data in `lh_bronze` with full lineage — and deli
 ---
 
 ## 2\. Read With Partition Pruning
+
+### Where the Data Comes From and Where It Is Stored
+
+No participant-owned Azure Storage account is required for this challenge.
+
+| Role | Storage location | Who manages it |
+|------|------------------|----------------|
+| Source | Azure Blob account `azureopendatastorage`, container `nyctlc`, path `yellow` | Microsoft; public read access, no credentials |
+| Destination | Managed Delta table `bronze_yellow_taxi` in the attached `lh_bronze` lakehouse | Fabric OneLake in your workspace |
+
+The notebook reads the Parquet files directly from the public Blob URI with
+`spark.read.parquet(WASBS)`. Later, `saveAsTable("bronze_yellow_taxi")` writes the
+selected rows to the default attached lakehouse. There is no local download, upload,
+or intermediate storage account:
+
+```text
+Microsoft public Azure Blob Storage → Fabric Spark → lh_bronze in OneLake
+```
 
 The full notebook is in [`notebooks/01_bronze_ingest.py`](notebooks/01_bronze_ingest.py). The critical section:
 
@@ -161,6 +187,10 @@ display(
 
 ### 📸 Screenshot This
 
+![Bronze ingestion notebook output and table preview](reference-pictures/nb_post_run_screenshot01.png)
+
+![Bronze ingestion raw data quality profile](reference-pictures/nb_post_run_screenshot02.png)
+
 These numbers are:
 
 1. **The justification for D03.** Every rule you write there maps to a number here.
@@ -207,6 +237,26 @@ Expect `earliest`/`latest` to fall in June 2018 — with a handful of absurd out
 ## 🆘 Troubleshooting
 
 ### Common Issues & Solutions
+
+**❌ `InvalidHttpRequest [TooManyRequestsForCapacity]` / HTTP 430**
+This is a Fabric Spark capacity error, not a Python error. The capacity has no Spark
+compute available for a new job, usually because other notebooks, jobs, or stalled
+Spark sessions are still active.
+
+1. Stop this notebook's Spark session if it is still running.
+2. Open the **Monitoring hub**, find active or stalled Spark jobs on the capacity, and
+    stop jobs you own that are no longer needed. Do not cancel another participant's
+    job without coordinating with them.
+3. Open **Workspace settings → Data Engineering/Science → Spark settings → Jobs** to
+    review running and queued jobs, CU usage, and concurrency pressure.
+4. Close unused notebooks and wait for their Spark sessions to end, then rerun D02.
+5. If HTTP 430 keeps returning, stagger team runs or ask the capacity admin to review
+    the Fabric Capacity Metrics app, enable Autoscale Billing for Spark, or temporarily
+    scale to a larger SKU.
+
+Changing `YEARS` or `MONTHS` does not fix a 430 that occurs before the Spark job starts;
+first release capacity. Reduce the slice only if the job starts and later runs out of
+memory. See [Troubleshoot Fabric permission and capacity errors](https://learn.microsoft.com/fabric/data-engineering/troubleshoot-permissions-capacity).
 
 **❌ Notebook runs 20+ minutes or the session dies**
 Partition pruning failed. Verify the filter is on `puYear`/`puMonth` inside the read chain, and that you haven't triggered a full scan first (e.g. `spark.read.parquet(WASBS).count()`).

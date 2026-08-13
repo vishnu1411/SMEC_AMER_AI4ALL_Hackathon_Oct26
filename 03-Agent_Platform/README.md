@@ -1,7 +1,8 @@
 # 🗓️ Track 3: Agent Platform
 
 Consume the data agent from **outside Fabric** — orchestrate it with a Microsoft Foundry
-agent over MCP, then prove the whole chain is safe enough to hand to a real user.
+agent over MCP, prove the Fabric data boundary directly, and identify what the
+workshop connection still needs before it can serve multiple users safely.
 
 ## 📚 Challenges
 
@@ -9,6 +10,7 @@ agent over MCP, then prove the whole chain is safe enough to hand to a real user
 |---|-----------|------|-----------|
 | **A01** | [Foundry Agent MCP](A01%20-%20Foundry%20Agent%20MCP/01-challenge.md) | 45 min | MCP probe + **the Foundry agent itself** |
 | **A02** | [Governance and Security](A02%20-%20Governance%20and%20Security/02-challenge.md) | 45 min | RLS, tracing, audit |
+| **Optional** | [From Playground to a Production App](A01%20-%20Foundry%20Agent%20MCP/02-optional-challenge.md) | 30-45 min | Production architecture proposal |
 
 **Total: ~1.5 hours**
 
@@ -102,17 +104,21 @@ See **[ARCHITECTURE.md → Identity Flow](../ARCHITECTURE.md#-identity-flow)**.
 
 ---
 
-## 🎯 The Demo This Track Builds Toward
+## 🎯 The Security Proof This Track Builds
 
 > **The Manhattan analyst and the Brooklyn analyst ask the identical question and get
 > different numbers — because Fabric filtered at the data source, not because anyone
 > wrote an `if`.**
 
+Run that proof through the direct Fabric MCP helper while signed in as each test user.
 Then the audit log proves which identity ran each query.
 
 Thirty seconds, and it's the most convincing thing you can put in front of a security
-reviewer — because most agent demos quietly use a shared service principal and return
-every row to everyone. The answers look right, so nobody notices.
+reviewer. The Foundry playground path in A01 intentionally uses a key-based project
+connection containing one copied token, so it does **not** preserve the identity of
+each playground user. A02 makes that limitation visible; the optional production
+challenge asks you to design delegated OBO or supported identity passthrough when a
+shared application must preserve per-user Fabric authorization.
 
 ---
 
@@ -134,3 +140,6 @@ Two known drifts already handled for you:
 ## 🎯 Next
 
 👉 **[Start A01 - Foundry Agent MCP](A01%20-%20Foundry%20Agent%20MCP/01-challenge.md)**
+
+After A01, complete A02. Use the optional production challenge when you are ready to
+design Teams, Microsoft 365, or web distribution.

@@ -78,7 +78,19 @@ You also join the **taxi zone lookup** here — which is what turns `puLocationI
 
 ## 🚀 Challenge Steps
 
-### 1. Load the Taxi Zone Lookup
+### 1. Attach Both Lakehouses
+
+1. Create a Fabric notebook named `02_silver_clean`.
+2. Attach `lh_silver` and make it the default lakehouse.
+3. Attach `lh_bronze` as the second lakehouse for reading.
+4. Add the remaining Silver transformation code to the notebook.
+5. Select **Run all** after the code is present. Do not run the empty notebook merely
+  because the lakehouses are attached.
+
+The notebook reads `lh_bronze.dbo.bronze_yellow_taxi` from Bronze and writes
+`silver_taxi_zones` and `silver_trips` to the default `lh_silver` lakehouse.
+
+### 2. Load the Taxi Zone Lookup
 
 The trips reference `puLocationId` / `doLocationId` — integers from 1 to 265. On their own they're useless: nobody asks "what was revenue from zone 237?"
 
@@ -94,7 +106,7 @@ Persist it as `silver_taxi_zones`.
 
 > 🔐 **The borough column is the hook for A02's row-level security.** "You only see trips in your borough" is only possible because you did this join here.
 
-### 2. Cast Types and Standardise Names
+### 3. Cast and Rename
 
 Convert the raw schema to consistent `snake_case` with correct types:
 
@@ -107,7 +119,7 @@ Convert the raw schema to consistent `snake_case` with correct types:
 
 **Don't jump to business names yet.** `pickup_location_id` is right for Silver; `pickup_borough` is a Gold concern.
 
-### 3. Apply Counted Data Quality Rules
+### 4. Counted Quality Rules
 
 Implement **at least these nine**, and **count each one's impact separately**:
 
@@ -136,7 +148,7 @@ Implement **at least these nine**, and **count each one's impact separately**:
 
 📸 **Screenshot it.** This is your defensibility artifact.
 
-### 4. Deduplicate Deterministically
+### 5. Deterministic Deduplication
 
 Duplicates exist (vendor retries, double submissions). Deduplicate on the natural key:
 
@@ -147,7 +159,7 @@ vendor_id + pickup_datetime + dropoff_datetime
 
 > ⚠️ **Order your window deterministically** (e.g. by `_ingested_at`). If two reruns keep *different* rows, your pipeline is non-reproducible — and a non-reproducible pipeline makes every audit finding unreproducible too.
 
-### 5. Enrich
+### 6. Enrichment
 
 - **Decode** `payment_type` (`"2"` / `"CSH"` → `Cash`) and `rate_code` (`2` → `JFK`)
 - **Derive** `trip_duration_minutes`, `tip_percentage`, `average_speed_mph`, `pickup_date`, `pickup_hour`
@@ -155,7 +167,7 @@ vendor_id + pickup_datetime + dropoff_datetime
 
 > 💡 **Derive once, here.** If `tip_percentage` is computed in Silver, every downstream consumer — including the AI agent — gets the same definition. If each query recomputes it, you get three different answers to the same question.
 
-### 6. Write and Verify
+## ✅ Verification
 
 Write `silver_trips` as Delta, then confirm:
 
@@ -214,8 +226,11 @@ Write `silver_trips` as Delta, then confirm:
 
 ### Common Issues & Solutions
 
-**❌ `Table or view not found: lh_bronze.bronze_yellow_taxi`**
-Add `lh_bronze` as a second lakehouse in the Explorer pane. Note `lh_silver` must remain the **default** so writes land correctly.
+**❌ `TABLE_OR_VIEW_NOT_FOUND: lh_bronze.bronze_yellow_taxi`**
+The workshop lakehouses have schemas enabled, so the table is under the default
+`dbo` schema. Keep `lh_silver` as the default, attach `lh_bronze` as the second
+lakehouse, and read `lh_bronze.dbo.bronze_yellow_taxi`. In Explorer, verify the table
+exists under **lh_bronze → Tables → dbo**. If it is absent there, rerun D02 first.
 
 **❌ The zone lookup URL fails**
 Expected occasionally — it's a third-party CDN. Use the fallback map in the reference notebook. Some boroughs will read `Unknown`; say so rather than hiding it.

@@ -1,13 +1,14 @@
 """
-verify_rls.py — prove row-level security is actually applying, through the agent.
+verify_rls.py — prove row-level security through the Fabric data agent MCP endpoint.
 
     python scripts/verify_rls.py --question "how many trips and what was total revenue?"
 
 WHAT IT DOES
 ------------
-Asks the SAME question through the Fabric data agent as whoever you are currently
-signed in as, then records the identity and the answer. Sign in as a second user,
-run it again, and compare.
+Asks the SAME question through the published Fabric data agent MCP endpoint as whoever
+you are currently signed in as, then records the identity and the answer. This bypasses
+the Foundry key-based connection, which stores one copied workshop token. Sign in as a
+second user, run it again, and compare.
 
 Different answers to an identical question = RLS is working.
 Identical answers = either both users have the same grants, or you are using a
@@ -24,19 +25,19 @@ import json
 import pathlib
 import sys
 
-# reuse the F02 modules rather than duplicating the MCP client
-F02_SRC = pathlib.Path(__file__).resolve().parents[2] / "@@D_F02@@" / "src"
-sys.path.insert(0, str(F02_SRC))
+# Reuse the A01 modules rather than duplicating the MCP client.
+A01_SRC = pathlib.Path(__file__).resolve().parents[2] / "A01 - Foundry Agent MCP" / "src"
+sys.path.insert(0, str(A01_SRC))
 
 try:
     from auth import whoami
     from config import ConfigError, settings
     from fabric_mcp import FabricDataAgentMCP, diagnose
 except ImportError as e:
-    print(f"Could not import the F02 modules: {e}")
-    print(f"Expected them at: {F02_SRC}")
-    print("Complete F02 first, and run this from the A01 folder.")
-    raise SystemExit(2)
+    print(f"Could not import the A01 modules: {e}")
+    print(f"Expected them at: {A01_SRC}")
+    print("Complete A01 first, then run this script from the A01 folder.")
+    raise SystemExit(2) from e
 
 RESULTS = pathlib.Path("rls-evidence.json")
 

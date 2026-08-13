@@ -16,7 +16,7 @@
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
-BRONZE_TABLE = "lh_bronze.bronze_yellow_taxi"   # adjust if your names differ
+BRONZE_TABLE = "lh_bronze.dbo.bronze_yellow_taxi"   # lakehouse.schema.table
 SILVER_TABLE = "silver_trips"
 ZONE_TABLE = "silver_taxi_zones"
 

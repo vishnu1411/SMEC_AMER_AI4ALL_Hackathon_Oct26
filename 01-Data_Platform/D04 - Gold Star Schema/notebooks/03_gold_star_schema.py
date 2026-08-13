@@ -30,8 +30,8 @@
 
 from pyspark.sql import functions as F
 
-SILVER_TABLE = "lh_silver.silver_trips"
-ZONES_TABLE = "lh_silver.silver_taxi_zones"
+SILVER_TABLE = "lh_silver.dbo.silver_trips"   # lakehouse.schema.table
+ZONES_TABLE = "lh_silver.dbo.silver_taxi_zones"
 
 silver = spark.table(SILVER_TABLE)
 print(f"silver rows: {silver.count():,}")

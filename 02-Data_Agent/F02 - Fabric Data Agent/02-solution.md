@@ -29,15 +29,21 @@ Give it a name — `nyc-taxi-agent` — and select **Create**.
 
 ### 1.2 Add the Gold lakehouse as a data source
 
-Select **Add a data source** and pick **`lh_gold`** from the OneLake explorer.
+1. In the **Explorer** pane, select **Add Data → Data source**.
+2. In the OneLake catalog, find and select **`lh_gold`**.
+3. Select **Add** to attach it to the data agent. Selecting the lakehouse in the
+  catalog is not enough; the table controls appear only after you select **Add**.
+4. Wait for **`lh_gold`** to appear in the Explorer pane.
 
-[![Add a data source from the OneLake explorer](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/add-datasource-onelake-explorer.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+![Fabric Explorer Add Data menu showing the Data source option](reference-pictures/select_data_source_ss.png)
 
 ---
 
 ## 2\. Select Exactly Five Tables
 
-Once the source is attached, tick the tables the agent may use:
+After **`lh_gold`** appears in Explorer, select or expand it to display its tables. If
+the schema is shown, expand **dbo**. Use the checkboxes beside the table names to make
+exactly these five tables available to the agent:
 
 | ✅ Select | ❌ Don't |
 |-----------|---------|
@@ -46,6 +52,30 @@ Once the source is attached, tick the tables the agent may use:
 | `dim_location` | anything in `lh_bronze` |
 | `dim_payment_type` | |
 | `dim_rate_code` | |
+
+### If the Tables Do Not Appear
+
+Sometimes `lh_gold` is attached but Explorer shows only **Schemas** and no table
+checkboxes:
+
+![Fabric data agent with lh_gold attached but no dbo tables displayed](reference-pictures/data-agent-tables-before-refresh.png)
+
+If this happens:
+
+1. Close the `nyc-taxi-agent` Fabric tab by selecting the **X** beside its name at the
+  top of the page.
+2. Reopen `nyc-taxi-agent` from the workspace.
+3. In Explorer, open the **...** menu beside `lh_gold` and select **Refresh**.
+4. Expand **lh_gold → Schemas → dbo → Tables**.
+5. Select the five Gold tables listed above and leave `agg_daily_borough` cleared.
+
+After reopening and refreshing, the table checkboxes should appear:
+
+![Fabric data agent after refreshing lh_gold, showing five selected Gold tables and the aggregate excluded](reference-pictures/data-agent-tables-after-refresh.png)
+
+If the tables are still missing, confirm that they exist under
+**lh_gold → Tables → dbo** in the lakehouse and that you have Read permission on
+`lh_gold`.
 
 ### 💡 Why Not Include the Aggregate
 
@@ -64,9 +94,9 @@ Selecting only Gold is an **access control**. If a prompt injection ever convinc
 
 ## 3\. AI Instructions
 
-Select **Data agent instructions** in the right-hand pane.
+Select **Agent instructions** in the top toolbar.
 
-[![Where to add data agent instructions](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/select-adding-instructions.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+![Agent instructions editor for the nyc-taxi-agent with the five Gold tables selected](reference-pictures/agent_instructions_ss.png)
 
 Paste this in:
 
@@ -114,7 +144,7 @@ Rules:
 
 Select **Example queries** to open the pane, then **Add or Edit Example Queries** for the `lh_gold` source.
 
-[![The example queries pane](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/data-agent-adding-examples.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+![The lh_gold Example queries pane for nyc-taxi-agent before examples are added](reference-pictures/example_queries_pane_ss.png)
 
 Each entry is a question paired with the SQL that answers it:
 
@@ -143,9 +173,40 @@ FROM fact_trip GROUP BY pickup_hour ORDER BY pickup_hour;
 -- Q: Which airport trips are most valuable?
 SELECT l.zone_name, COUNT(*) AS trips, ROUND(AVG(f.total_amount),2) AS avg_fare
 FROM fact_trip f JOIN dim_location l ON f.pickup_location_key = l.location_key
-WHERE l.is_airport = true
+WHERE l.is_airport = 1
 GROUP BY l.zone_name ORDER BY trips DESC;
 ```
+
+> The Lakehouse SQL analytics endpoint exposes Spark Boolean columns as T-SQL
+> `bit` values. Use `= 1` for true and `= 0` for false; `= true` is parsed as a
+> column reference and returns **Invalid column name 'true'**.
+
+### How These Examples Guide the Agent
+
+These question-and-SQL pairs are **few-shot examples for query generation**. They
+show the data agent how a natural-language question maps to this Gold schema,
+including which tables and columns to use, which joins are valid, and which business
+metric matches the user's wording.
+
+The agent can generalise these patterns to related questions that are not written
+exactly the same way. For example, the airport query can help it answer questions
+about airport trip counts, revenue, fares, or distance because it demonstrates the
+correct `dim_location` join and `is_airport` filter.
+
+They do **not** permanently train or fine-tune the underlying model. Fabric retrieves
+relevant examples as context when generating a query. The three configuration layers
+have different responsibilities:
+
+| Configuration | What it teaches or controls |
+| --- | --- |
+| Selected tables and schema | What data the agent is allowed to use |
+| Example queries | How to find and calculate an answer using valid SQL |
+| Agent instructions | How to interpret business terms, apply caveats, refuse unsupported questions, and communicate the answer |
+
+Together, these layers shape how the agent works with the available data and how it
+responds. The examples primarily teach **how to retrieve the answer**; the Agent
+instructions govern behavior such as stating the period and currency, explaining the
+cash-tip limitation, and never guessing a number.
 
 ### 💡 Why These Five
 
@@ -173,11 +234,12 @@ If your examples "aren't working", they were probably dropped. Run each in the `
 
 Ask questions in the agent's chat pane on the right.
 
-[![Asking the data agent a question](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/ask.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+![Testing nyc-taxi-agent by entering a revenue question](reference-pictures/test_questions.png)
 
-Crucially, expand the **steps** on each answer to see the SQL it actually generated:
+After the response appears, expand the completed **step** to inspect how the agent
+interpreted the question and the query it generated:
 
-[![Inspecting the generated query steps](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/answer-steps.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+![The nyc-taxi-agent answer showing the June 2018 revenue result and its completed analysis step](reference-pictures/test_answers.png)
 
 Work through these five, inspecting the SQL every time:
 
@@ -215,7 +277,7 @@ Iterate on instructions and examples until the **SQL** is right.
 
 Select **Publish** in the top-right of the data agent.
 
-[![Publishing the data agent](https://learn.microsoft.com/fabric/data-science/media/how-to-create-data-agent/publish-data-agent.png)](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent)
+![Publish data agent dialog for nyc-taxi-agent with its purpose and capabilities description](reference-pictures/publish_data_agent_ss.png)
 
 You're asked for a **description**:
 
@@ -225,6 +287,10 @@ counts, fares, tips, distances, durations, and breakdowns by borough, zone, paym
 type, hour and day of week. Use for any question about taxi trips, fares, tipping
 behaviour, or NYC transport patterns.
 ```
+
+Leave **Also publish to the Agent Store in Microsoft 365 Copilot** turned off for
+this workshop unless your organization specifically wants the agent listed there.
+Then select **Publish**.
 
 ### 🔑 Why This Text Matters More Than It Looks
 
@@ -241,7 +307,7 @@ In **A01**, this becomes the **MCP tool description**. It is the *only* thing Fo
 
 **Settings** → **Model Context Protocol** tab:
 
-[![The Model Context Protocol settings tab](https://learn.microsoft.com/fabric/data-science/media/data-agent-mcp-server/data-agent-mcp-server-published.png)](https://learn.microsoft.com/fabric/data-science/data-agent-mcp-server)
+![Open the nyc-taxi-agent item details and select Model Context Protocol to view its MCP settings](reference-pictures/get_the_mcp_url.png)
 
 This tab shows the MCP server name, the **MCP server URL**, the tool name, and the tool
 description. It also offers an `mcp.json` download for clients like VS Code.

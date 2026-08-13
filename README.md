@@ -2,7 +2,10 @@
 
 **One-Day End-to-End Challenge: From Raw Data to a Governed AI Agent**
 
-Welcome to a single, continuous build. Unlike previous events with independent tracks, **every challenge here feeds the next one**. You start with raw public data in a blob container and finish with a governed conversational AI agent that answers questions about it — with row-level security, full traceability, and an audit trail.
+Welcome to a single, continuous build. Unlike previous events with independent tracks,
+**every challenge here feeds the next one**. You start with raw public data in a blob
+container and finish with an MCP-connected conversational agent, direct row-level
+security evidence, full traceability, and an audit trail.
 
 ![Architecture Overview](assets/hackathon-architecture.svg)
 
@@ -37,7 +40,7 @@ Most AI demos start from clean, curated data and end at "look, it answered a que
 - **Microsoft Fabric** — Lakehouse, Spark, medallion architecture, data agent
 - **Model Context Protocol (MCP)** — the open standard connecting the data agent to Foundry
 - **Microsoft Foundry (Azure AI)** — agent orchestration
-- **Microsoft Entra ID** — identity passthrough (OBO) so row-level security actually works
+- **Microsoft Entra ID** — direct user-token RLS proof in the workshop; delegated OBO design for production
 - **OpenTelemetry + Application Insights** — distributed tracing
 - **Azure Open Datasets** — NYC TLC Yellow Taxi (public, no credentials)
 
@@ -66,7 +69,7 @@ By the end you'll be able to trace a single number from the blob it came from, t
 | **3:00 PM - 3:15 PM** | Break | — | ☕ |
 | **3:15 PM - 4:00 PM** | **A01 Challenge** | Foundry Agent via MCP | 3 · Agent Platform |
 | **4:00 PM - 4:45 PM** | **A02 Challenge** | Governance & Security | 3 · Agent Platform |
-| **4:45 PM - 5:15 PM** | Final Presentations | — | Show the two-user RLS demo |
+| **4:45 PM - 5:15 PM** | Final Presentations | — | Show the direct two-user MCP RLS proof |
 | **5:15 PM - 5:30 PM** | Closing & Awards | — | 🏆 Celebrate |
 
 ### 🧭 The Three Tracks
@@ -75,7 +78,7 @@ By the end you'll be able to trace a single number from the blob it came from, t
 |-------|-----------|------|----------|
 | **1 · Data Platform** | D01–D04 | 3.5h | A governed dimensional model in `lh_gold` |
 | **2 · Data Agent** | F02 | 1h | A **published MCP endpoint** + a capability description |
-| **3 · Agent Platform** | A01–A02 | 1.5h | A Foundry agent, secured and audited |
+| **3 · Agent Platform** | A01–A02 | 1.5h | A Foundry agent plus identity, RLS, trace, and audit evidence |
 
 > 💡 Track 2 is one challenge, and that's deliberate. It's the *interface* between the
 > data platform and the agent platform: Track 1 hands it a star schema, and it hands
@@ -85,7 +88,7 @@ By the end you'll be able to trace a single number from the blob it came from, t
 
 ## 🏗️ Repository Structure
 
-```
+```text
 SMEC_AMER_AI4ALL_Hackathon_Oct26/
 ├── README.md                                   # 📖 This main guide
 ├── COSTS.md                                    # 💰 What it costs, with sources
@@ -158,7 +161,7 @@ SMEC_AMER_AI4ALL_Hackathon_Oct26/
 
 ## 📐 Overall Architecture
 
-```
+```text
 Azure Open Datasets          MICROSOFT FABRIC                         MICROSOFT FOUNDRY
 ┌──────────────────┐    ┌──────────────────────────────────┐    ┌─────────────────────┐
 │ NYC TLC Yellow   │    │  🥉 lh_bronze                    │    │                     │
@@ -180,7 +183,7 @@ Azure Open Datasets          MICROSOFT FABRIC                         MICROSOFT 
                         │     RLS/OLS enforced HERE        │
                         └──────────────────────────────────┘
                                       ▲
-                                      │ Entra token (identity passthrough / OBO)
+                                      │ Entra token from the MCP connection
                                       │
                         ┌─────────────┴──────────────┐
                         │  🔐 Microsoft Entra ID     │
@@ -239,8 +242,10 @@ Confirm both before the event. They are the two things that stall people for day
 
 ### 2️⃣ Clone This Repository
 
+Open this repository on GitHub, select **Code**, and clone your fork or the public
+repository using the HTTPS or SSH URL GitHub provides. Then run:
+
 ```bash
-git clone https://github.com/<your-org>/SMEC_AMER_AI4ALL_Hackathon_Oct26.git
 cd SMEC_AMER_AI4ALL_Hackathon_Oct26
 ```
 
@@ -248,7 +253,7 @@ cd SMEC_AMER_AI4ALL_Hackathon_Oct26
 
 This is **one continuous build**. D02 needs D01's lakehouses. F02 needs D04's star schema. There are **gates** at the end of each challenge — don't move on until yours is green.
 
-```
+```text
 D01 ──▶ D02 ──▶ D03 ──▶ D04 ──▶ F02 ──▶ A01 ──▶ A02
  ⚙️      🥉      🥈      🥇      🤖      🔌      🔐
 └──────── Track 1 ────────┘  └Track 2┘  └── Track 3 ──┘
@@ -260,7 +265,7 @@ If the data engineering isn't why you came, **[F01 — Express Setup](02-Data_Ag
 builds the same Gold layer with one notebook in ~15 minutes. Same tables, same column
 names — F02 onwards works unchanged.
 
-```
+```text
     F01 Express Setup ──────▶ F02 ──▶ A01 ──▶ A02
     (one notebook, ~15 min)    🤖      🔌      🔐
 ```
@@ -283,7 +288,7 @@ there's a zero-dependency local renderer in the repo root:
 python preview.py
 ```
 
-Then open **http://127.0.0.1:8899**. It uses only the Python standard library, needs no
+Then open [http://127.0.0.1:8899](http://127.0.0.1:8899). It uses only the Python standard library, needs no
 network access, and touches nothing in the repo. Handy on venue Wi-Fi, or for reviewing
 the whole event on a plane. Press `Ctrl+C` to stop it.
 
@@ -316,7 +321,8 @@ the whole event on a plane. Press `Ctrl+C` to stop it.
 | Challenge | Title | You Build | Gate |
 |-----------|-------|-----------|------|
 | **A01** | [Foundry Agent MCP](03-Agent_Platform/A01%20-%20Foundry%20Agent%20MCP/01-challenge.md) | MCP probe + **the Foundry agent itself** | Playground answers end to end |
-| **A02** | [Governance & Security](03-Agent_Platform/A02%20-%20Governance%20and%20Security/02-challenge.md) | RLS, OpenTelemetry tracing, audit log | **Two users, same question, different answers** |
+| **A02** | [Governance & Security](03-Agent_Platform/A02%20-%20Governance%20and%20Security/02-challenge.md) | RLS, OpenTelemetry tracing, audit log | Direct MCP proof: **two users, same question, different answers** |
+| **Optional** | [From Playground to a Production App](03-Agent_Platform/A01%20-%20Foundry%20Agent%20MCP/02-optional-challenge.md) | Production channel, host, identity, and operations proposal | Reviewed architecture and identity flow |
 
 ---
 
@@ -339,7 +345,7 @@ Focus on **F02–A01**. The counter-intuitive lessons:
 ### 🔐 Security / Platform Engineer
 
 Focus on **A02**, then re-read **D03–D04**:
-- Identity passthrough (OBO) vs a shared service principal
+- Copied workshop identity vs managed workload identity vs delegated OBO
 - Why RLS belongs at the data source, never in the prompt
 - Tracing vs audit — and why conflating them loses your evidence
 
@@ -355,12 +361,17 @@ This is what separates the exercise from a demo. Three properties, each verifiab
 
 | Property | Question it answers | Where you prove it |
 |----------|--------------------|--------------------|
-| 🔒 **Security** | *Can this user see this row?* | A02 — two users, same question, different answers |
+| 🔒 **Security** | *Can this user see this row?* | A02 — two direct MCP users, same question, different answers |
 | 🔍 **Traceability** | *What actually happened on that request?* | A02 — one question, one correlated trace |
 | 📋 **Governance** | *Who asked what, and which identity ran it?* | A02 — append-only audit log |
 | 🧬 **Lineage** | *Where did this number come from?* | D02 `_source` → D03 rejection counts → D04 schema → A02 audit |
 
 > **The demo that lands:** the Manhattan analyst and the Brooklyn analyst ask the *identical* question and get *different* numbers — because Fabric filtered at the data source, not because anyone wrote an `if`. Then the audit log proves which identity ran each query.
+
+The two-user proof uses the direct MCP helper while signed in as each test user. The
+Foundry playground connection created in A01 stores one copied token, so every
+playground user queries as that token owner. Designing per-user identity for a shared
+application is the purpose of the optional production challenge.
 
 ---
 

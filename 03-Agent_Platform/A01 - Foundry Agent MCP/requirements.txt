@@ -1,8 +1,8 @@
 mcp>=1.2.0
 azure-identity>=1.19.0
 
-# Foundry agent path (preview SDK required for the MCP tool)
-azure-ai-projects>=2.0.0b1
+# Foundry prompt-agent versions and named MCP project connections
+azure-ai-projects>=2.4.0
 
 # governance / traceability
 opentelemetry-sdk>=1.27.0

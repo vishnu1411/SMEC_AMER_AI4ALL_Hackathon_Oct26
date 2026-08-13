@@ -3,7 +3,7 @@ audit_summary.py — read the append-only audit log and report what happened.
 
     python scripts/audit_summary.py
     python scripts/audit_summary.py --tail 20
-    python scripts/audit_summary.py --path ../F02*/audit/audit.jsonl
+    python scripts/audit_summary.py --path "../A01 - Foundry Agent MCP/audit/audit.jsonl"
 
 WHY THIS IS SEPARATE FROM TRACING
 ---------------------------------
@@ -21,12 +21,11 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import sys
 from collections import Counter
 
 DEFAULT_PATHS = [
     pathlib.Path("audit/audit.jsonl"),
-    pathlib.Path("../@@D_F02@@/audit/audit.jsonl"),
+    pathlib.Path("../A01 - Foundry Agent MCP/audit/audit.jsonl"),
 ]
 
 
@@ -57,7 +56,7 @@ def main() -> int:
         print("No audit log found. Looked in:")
         for p in candidates:
             print(f"  {p.resolve()}")
-        print("\nRun a query first (F02: python scripts/probe_fabric.py -q \"...\").")
+        print("\nRun a query from A01 first: python scripts/probe_fabric.py -q \"...\"")
         return 1
 
     rows = load(path)
@@ -95,8 +94,8 @@ def main() -> int:
         print("     Per-user row-level security did NOT apply to those calls.")
         print(f"     Affected principals: {shared}")
     else:
-        print("\n  + all queries ran under delegated user identities.")
-        print("    Per-user RLS applied as expected.")
+        print("\n  + all recorded MCP calls used user-token principals.")
+        print("    Compare distinct mapped users' answers to prove per-user RLS.")
 
     if tools:
         print("\n--- tools called ---")

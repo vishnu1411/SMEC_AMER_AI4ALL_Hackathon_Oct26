@@ -12,7 +12,7 @@ Everything you do in F02 — instructions, example queries, tuning — is downst
 
 ### ⏱️ Estimated Time
 
-**60 minutes**
+60 minutes
 
 ---
 
@@ -44,7 +44,7 @@ Everything you do in F02 — instructions, example queries, tuning — is downst
 
 ### 🏗️ The Star
 
-```
+```text
                        ┌──────────────────┐
                        │    dim_date      │
                        │  date_key (PK)   │
@@ -79,25 +79,37 @@ Everything you do in F02 — instructions, example queries, tuning — is downst
 
 ## 🚀 Challenge Steps
 
-### 1. Decide Which Layer the Agent Reads
+### 1. Prepare the Gold Build
+
+Create a Gold transformation notebook that:
+
+- Reads the curated `silver_trips` and `silver_taxi_zones` tables from `lh_silver`.
+- Writes all dimensional-model outputs to `lh_gold`.
+- Preserves Silver as an upstream read-only layer during this challenge.
+
+**Outcome:** the notebook can read both Silver source tables, and all tables it creates
+land in Gold. Use the [solution walkthrough](04-solution.md) when you need the exact
+Fabric setup, schema-qualified table names, code, and execution procedure.
+
+### 2. Decide Which Layer the Agent Reads
 
 Before writing code, reason it through. Three options:
 
 | Option | NL2SQL accuracy | Question flexibility |
-|--------|-----------------|---------------------|
+| --- | --- | --- |
 | **Silver** | `rate_code_id`, `pickup_location_id` mean nothing to a model | Full grain ✅ |
 | **Gold, pre-aggregated summaries** | Great names ✅ | You pre-decided the questions ❌ |
 | **Gold, star schema at full grain** | Business names ✅ | Anything ✅ |
 
 **Pick one and be able to justify it.** The pre-aggregation trap is the tempting one: ship `daily_revenue_by_borough` and nobody can ever ask about tipping behaviour by hour. You've pre-decided the questions — the exact opposite of what an agent is for.
 
-### 2. Build `dim_date`
+### 3. Build `dim_date`
 
 A real date dimension with: `date_key`, `year`, `quarter`, `month_number`, `month_name`, `day_of_month`, `day_of_week`, `day_of_week_number`, `week_of_year`, `is_weekend`.
 
 **Ask yourself:** why not just let the agent call `DAYOFWEEK()` on the timestamp? What goes wrong when it has to invent date functions?
 
-### 3. Build the Other Dimensions
+### 4. Build the Other Dimensions
 
 - **`dim_location`** — from `silver_taxi_zones`, plus a derived `is_airport` flag
 - **`dim_payment_type`** — with an `is_electronic` flag
@@ -105,13 +117,13 @@ A real date dimension with: `date_key`, `year`, `quarter`, `month_number`, `mont
 
 > 💡 Derived flags like `is_airport` and `is_weekend` are free at build time and save the agent from writing brittle `WHERE zone_name LIKE '%Airport%'` predicates.
 
-### 4. Build `fact_trip`
+### 5. Build `fact_trip`
 
 One row per trip. **Do not aggregate.**
 
 Include: foreign keys to every dimension, descriptive columns, and all measures (`fare_amount`, `tip_amount`, `total_amount`, `trip_distance_miles`, `trip_duration_minutes`, `tip_percentage`, `average_speed_mph`).
 
-### 5. Make One Deliberate Deviation
+### 6. Make One Deliberate Deviation
 
 Carry `pickup_borough`, `pickup_zone`, `dropoff_borough`, `dropoff_zone` **denormalised onto the fact** — alongside the surrogate keys.
 
@@ -121,13 +133,13 @@ A Kimball purist would object. Do it anyway, and be ready to explain:
 
 Denormalising the one or two attributes people actually filter on trades a little storage for a lot of accuracy. **Document the trade; don't do it everywhere.**
 
-### 6. Build Aggregates — For Dashboards Only
+### 7. Build Aggregates — For Dashboards Only
 
 Build `agg_daily_borough` if you want fast Power BI visuals.
 
 > ⚠️ **Do not add it to the data agent's tables in F02.** It invites the agent to answer from a summary when the user asked something the summary cannot express.
 
-### 7. Validate With Real Questions
+### 8. Validate With Real Questions
 
 Run the questions you'll ask the agent in F02:
 
@@ -154,7 +166,7 @@ Run the questions you'll ask the agent in F02:
 ## 🛠️ Technology Stack
 
 | Technology | Purpose |
-|------------|---------|
+| --- | --- |
 | **PySpark** | Building fact and dimensions |
 | **Delta Lake** | ACID output, V-Order optimised reads |
 | **Dimensional modelling** | Kimball star schema |
@@ -171,6 +183,8 @@ A Gold star schema in `lh_gold`: `fact_trip` (~8.9M rows, full grain) plus `dim_
 ## 🏁 Final Challenge Checkpoints
 
 - [ ] Notebook attached to **`lh_gold`**, with `lh_silver` added
+- [ ] `lh_gold` remains the default lakehouse
+- [ ] Silver sources use `lh_silver.dbo.<table>` names
 - [ ] `dim_date` built with all attributes including `is_weekend`
 - [ ] `dim_location` built, with `is_airport`
 - [ ] `dim_payment_type` built, with `is_electronic`

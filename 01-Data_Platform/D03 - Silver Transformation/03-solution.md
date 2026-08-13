@@ -23,17 +23,57 @@ Produce `silver_trips` — cleaned, deduplicated, enriched — with a rejection 
 
 Full notebook: [`notebooks/02_silver_clean.py`](notebooks/02_silver_clean.py)
 
+> **Yes, this entire sequence builds the Silver layer.** It reads the untouched trip
+> data from `lh_bronze`, makes it consistent and trustworthy without changing its
+> one-row-per-trip grain, enriches it with taxi-zone context, and writes
+> `silver_taxi_zones` and `silver_trips` to `lh_silver` for Gold to consume.
+
 ## 1\. Attach Both Lakehouses
+
+### Why This Step
+
+Silver has to read the raw source without overwriting it and write the transformed
+result to a different layer. Attaching both lakehouses establishes that boundary:
+`lh_bronze` is the read source, while default lakehouse `lh_silver` is the write
+destination.
 
 1. New notebook `02_silver_clean`
 2. Explorer → **Add lakehouse** → `lh_silver` (make it **default**)
 3. Explorer → **Add lakehouse** → `lh_bronze` (second, for reading)
 
-Now `spark.table("lh_bronze.bronze_yellow_taxi")` reads from Bronze while `saveAsTable(...)` writes to Silver.
+![Silver notebook with lh_silver set as default and lh_bronze attached](reference-pictures/attach_lh_picture.png)
+
+Now `spark.table("lh_bronze.dbo.bronze_yellow_taxi")` reads from the `dbo` schema in
+Bronze while `saveAsTable(...)` writes to the `dbo` schema in default lakehouse
+`lh_silver`.
+
+### Add and Run the Notebook Code
+
+After both lakehouses are attached:
+
+1. Open [`notebooks/02_silver_clean.py`](notebooks/02_silver_clean.py).
+2. Copy the complete Python code into a PySpark cell in the Fabric notebook.
+3. Select **Run all**.
+4. Keep the notebook open while it runs. The code executes the remaining sections in
+    order: load the zone lookup, cast and rename columns, apply quality rules,
+    deduplicate, enrich, write `silver_trips`, and verify the result.
+
+> **Section 2, "Load the Taxi Zone Lookup," is the first processing stage inside the
+> notebook code.** It is not a separate Fabric setup action and it does not require a
+> manual file upload. The code downloads the public NYC TLC CSV from `ZONE_CSV`, turns
+> it into a Spark DataFrame, and writes `silver_taxi_zones` to the default
+> `lh_silver` lakehouse. If the public URL is unavailable, the fallback data keeps the
+> notebook runnable and prints a warning.
 
 ---
 
 ## 2\. Load the Taxi Zone Lookup
+
+### Why This Step
+
+Bronze contains numeric pickup and drop-off location IDs. The lookup converts those
+opaque IDs into borough and zone names that people can understand, enables geographic
+analysis, and supplies the borough field used by the later row-level security demo.
 
 ```python
 ZONE_CSV = "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
@@ -78,6 +118,12 @@ That demo is only possible because of this join. Without it you'd have integer l
 
 ## 3\. Cast and Rename
 
+### Why This Step
+
+Bronze preserves the source schema exactly, including inconsistent names and types.
+Silver creates one predictable technical contract so filters, joins, calculations,
+and downstream notebooks do not each interpret the same source columns differently.
+
 ```python
 typed = bronze.select(
     F.col("vendorID").cast("string").alias("vendor_id"),
@@ -103,6 +149,12 @@ Note `trip_distance_miles` — **units in the name**. A column called `distance`
 ---
 
 ## 4\. Counted Quality Rules
+
+### Why This Step
+
+Invalid trips would distort fares, distances, durations, and passenger metrics in
+Gold. Counting each rule before removing rows makes every exclusion measurable and
+reviewable instead of hiding data loss inside one large filter.
 
 The pattern that makes this defensible:
 
@@ -167,6 +219,12 @@ The dict form costs a full pass per rule (slow, but fine at this scale) and buys
 
 ## 5\. Deterministic Deduplication
 
+### Why This Step
+
+Duplicate source records would double-count trips and revenue. Deterministic ordering
+ensures that rerunning the notebook keeps the same record every time, so downstream
+results remain reproducible.
+
 ```python
 from pyspark.sql.window import Window
 
@@ -193,6 +251,12 @@ Ordering by `_ingested_at` makes it reproducible. **Reproducibility is an audit 
 ---
 
 ## 6\. Enrichment
+
+### Why This Step
+
+Enrichment turns cleaned technical rows into reusable analytical data while retaining
+one row per trip. Decoding payment codes, deriving shared measures, and adding zone
+attributes here gives every Gold model and AI consumer the same definitions.
 
 ### Decode Codes to Labels
 
@@ -235,6 +299,12 @@ If instead each query computes it, you get three answers to "what's the average 
 
 ## ✅ Verification
 
+### Why This Step
+
+A successful Spark run proves only that the code completed. Verification checks that
+the Silver tables were written, row retention is plausible, and the borough
+distribution reflects real NYC taxi patterns before Gold is built on top of them.
+
 ```python
 result = spark.table("silver_trips")
 print(f"bronze -> silver: {start_count:,} -> {result.count():,}")
@@ -260,6 +330,8 @@ bronze -> silver : 9,224,063 -> 8,946,772  (97.0% retained)
 | Bronx | 21,559 | 27.66 |
 | Staten Island | 705 | 41.20 |
 
+![Final Silver trips grouped by pickup borough](reference-pictures/final_table_output.png)
+
 **Sanity-check the shape, not just the run.** Manhattan dominates ✅. Queens has a high average because of JFK/LaGuardia airport runs ✅. If Staten Island had 3M trips, something is wrong with your join.
 
 ---
@@ -268,8 +340,18 @@ bronze -> silver : 9,224,063 -> 8,946,772  (97.0% retained)
 
 ### Common Issues & Solutions
 
-**❌ `Table or view not found: lh_bronze.bronze_yellow_taxi`**
-Add `lh_bronze` as a second lakehouse. Keep `lh_silver` as default.
+**❌ `TABLE_OR_VIEW_NOT_FOUND: lh_bronze.bronze_yellow_taxi`**
+This two-part name is interpreted as `schema.table` in the default lakehouse. Because
+the workshop lakehouses have schemas enabled, use the three-part name:
+
+```python
+BRONZE_TABLE = "lh_bronze.dbo.bronze_yellow_taxi"
+```
+
+Keep `lh_silver` as the default and attach `lh_bronze` as the second lakehouse. In
+Explorer, expand **lh_bronze → Tables → dbo** and confirm `bronze_yellow_taxi` exists.
+If it is missing, D02 did not complete its write; rerun D02 before retrying D03. See
+[Lakehouse schemas](https://learn.microsoft.com/fabric/data-engineering/lakehouse-schemas).
 
 **❌ Zone CSV fetch fails**
 Expected occasionally. The fallback runs and prints a warning. Mention the limitation rather than hiding it.
@@ -285,6 +367,33 @@ Key too loose. It needs all six columns. Two different trips genuinely can share
 
 **❌ Negative `trip_duration_minutes`**
 Some rows escaped `dropoff_before_pickup` — check the rule uses `<=` not `<`.
+
+**⚠️ Diagnostics shows data skew or recommends `spark.advise.divisionExprConvertRule.enable`**
+These are advisory messages, not notebook failures. If the notebook completes and
+`silver_trips` passes verification, the Silver output is valid.
+
+- **Data skew** means some Spark tasks processed more data than the average task. Mild
+    skew is expected because NYC trips are unevenly distributed across locations and
+    times. Take action only when stages become unusually slow, individual tasks are much
+    larger than the mean, or jobs repeatedly fail. At this workshop scale, a reported
+    skewness around `1.5` with task sizes measured in a few megabytes needs no change.
+- **Division expression recommendation** identifies this average-speed calculation as
+    two floating-point divisions:
+
+    ```python
+    F.col("trip_distance_miles") / (F.col("trip_duration_minutes") / 60.0)
+    ```
+
+    The mathematically equivalent form below reduces rounding-error propagation and
+    removes the recommendation:
+
+    ```python
+    F.col("trip_distance_miles") * 60.0 / F.col("trip_duration_minutes")
+    ```
+
+    Because the result is rounded to two decimal places, the practical difference is
+    normally negligible. You don't need to enable the Spark configuration globally for
+    this challenge.
 
 **❌ Very slow**
 Nine `count()` calls = nine full passes. Fine here. In production, one `agg()`.

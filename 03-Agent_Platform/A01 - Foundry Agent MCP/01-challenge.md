@@ -82,7 +82,42 @@ An SDK handles this. A `curl` will not.
 
 ## 🚀 Challenge Steps
 
-### 1. Understand the Endpoint
+### 1. Set Up the Local Environment
+
+Create and activate a Python virtual environment, install the supplied dependencies,
+and sign in with Azure CLI:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS / Linux
+pip install -r requirements.txt
+az login
+```
+
+Create `.env` from `.env.example`, then provide the Fabric MCP URL, Foundry project
+endpoint, model deployment, agent name, and named MCP connection. Keep
+`AUTH_MODE=user` for the workshop and never commit the populated `.env` file.
+
+### 2. Prove Fabric Works — Standalone
+
+**Before touching Foundry**, verify the endpoint from your own machine using
+[`scripts/probe_fabric.py`](scripts/probe_fabric.py):
+
+```bash
+python scripts/probe_fabric.py --whoami     # which identity will Fabric see?
+python scripts/probe_fabric.py              # connect + discover the tool
+python scripts/probe_fabric.py -q "which borough generates the most revenue?"
+```
+
+> 💡 **Why this matters:** debugging "my agent returns nothing" is miserable if you
+> can't tell a Fabric problem from a Foundry problem. This isolates one half. Do it
+> every time.
+
+Check the tool description it reports. That is your F02 description, and it drives
+routing when Foundry decides whether to call the tool.
+
+### 3. Understand the MCP Handshake
 
 Your MCP URL from F02:
 
@@ -98,47 +133,10 @@ Facts that will save you time:
 - The endpoint **only exists after publishing**
 - The published agent exposes **exactly one** tool
 
-### 2. Prove Fabric Works — Standalone
+The client performs `initialize → tools/list → tools/call`. Inspect the advertised
+tool schema rather than hard-coding assumptions about its argument name.
 
-**Before touching Foundry**, verify the endpoint from your own machine using [`scripts/probe_fabric.py`](scripts/probe_fabric.py):
-
-```bash
-python scripts/probe_fabric.py --whoami     # which identity will Fabric see?
-python scripts/probe_fabric.py              # connect + discover the tool
-python scripts/probe_fabric.py -q "which borough generates the most revenue?"
-```
-
-> 💡 **Why this matters:** debugging "my agent returns nothing" is miserable if you can't tell a Fabric problem from a Foundry problem. This isolates one half. Do it every time.
-
-**Check the tool description it reports** — that's your F02 description, and it's what drives routing in step 4.
-
-### 3. Understand the Token Question
-
-The probe prints which identity Fabric will see:
-
-```
-Fabric will see: user:you@contoso.com
-+ delegated identity. Fabric RLS/OLS applies as this user.
-```
-
-vs.
-
-```
-Fabric will see: spn:8f4c...
-! SHARED identity. Per-user RLS will NOT apply.
-```
-
-**This is the whole governance story.** Three designs:
-
-| Design | Per-user RLS | Use when |
-|--------|-------------|----------|
-| **Token per run** | ✅ | Multi-user chat surface |
-| **Shared SPN** | ❌ | Single-tenant internal job |
-| **Orchestrator-side MCP** | ✅ | Container Apps; easiest to audit |
-
-Decide which you're demonstrating, and say so.
-
-### 4. Attach the MCP Tool in Foundry
+### 4. Create the Agent in Microsoft Foundry
 
 Use [`scripts/setup_foundry_agent.py --print`](scripts/setup_foundry_agent.py) to emit the exact config, then either paste it in the portal or create the agent programmatically.
 
@@ -155,11 +153,36 @@ The tool block:
 
 Plus an `Authorization: Bearer <fabric-token>` header.
 
-### 5. Write the Foundry Agent's Instructions
+For this challenge, use **Custom → Model Context Protocol (MCP)** rather than the
+built-in Fabric Data Agent connector. The workshop's named connection stores the
+short-lived token you enter; it does not refresh or exchange that token.
+
+The probe tells you which identity Fabric will authorize:
+
+```text
+Fabric will see: user:you@contoso.com
++ delegated identity. Fabric RLS/OLS applies as this user.
+```
+
+or:
+
+```text
+Fabric will see: spn:8f4c...
+! SHARED identity. Per-user RLS will NOT apply.
+```
+
+Choose deliberately. A production multi-user application that must preserve Fabric
+RLS needs delegated identity through a supported passthrough or OAuth OBO flow. A
+managed workload identity is appropriate only when one shared Fabric data view is
+intentional. Do not treat a copied workshop token as a production credential.
+
+### 5. Foundry Agent Instructions
 
 Different job from F02. The Fabric agent knows the *data*; the Foundry agent decides *when to use the tool* and how to present the answer.
 
-Must cover: never invent numbers, always attribute figures to the tool, and — critically — **if the tool returns an authorization error, report it plainly and do not attempt to work around it**.
+Must cover: never invent numbers, always attribute figures to the tool, and —
+critically — **if the tool returns an authorization error, report it plainly and do
+not attempt to work around it**.
 
 ### 6. Test in the Playground
 
@@ -268,7 +291,8 @@ The header token has expired (~1 hour). Mint a fresh one.
 
 ### 🎯 Next Steps
 
-It works. **A02** proves it's safe — row-level security, distributed tracing, and an audit trail.
+It works. **A02** proves the Fabric data boundary directly, adds distributed tracing
+and an audit trail, and documents the key-based Foundry connection's identity limit.
 
 ---
 
